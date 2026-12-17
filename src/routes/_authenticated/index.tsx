@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
 
 import { m } from "#/integrations/paraglide/messages";
-import { ProductListingSection } from "#/modules/product/listing";
+import { ProductListingSection } from "#/modules/product/listing/product-listing-section";
 import { fetchProductsSchema } from "#/modules/product/services/schema";
 
 export const Route = createFileRoute("/_authenticated/")({

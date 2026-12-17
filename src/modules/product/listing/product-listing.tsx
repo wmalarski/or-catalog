@@ -5,8 +5,10 @@ import { PencilIcon, PlusIcon, StarIcon } from "lucide-react";
 import { buttonVariants } from "#/components/ui/button";
 import { m } from "#/integrations/paraglide/messages";
 import {
+  useCreatedProducts,
   useOptimisticProductUpdate,
   useRemovedProductIds,
+  type CreatedProduct,
 } from "#/modules/product/contexts/optimistic-product-store";
 
 import { DeleteProductAlertDialog } from "../forms/delete-product-alert-dialog";
@@ -14,6 +16,11 @@ import type { Product } from "../services/schema";
 import { productsQueryOptions } from "../services/options";
 import { FilterProducts } from "./filter-products";
 import { ProductPagination } from "./product-pagination";
+import {
+  matchesCreatedProductFilters,
+  sortProductItems,
+  type ProductListItem,
+} from "./product-list-utils";
 import { SortProducts } from "./sort-products";
 
 const PRODUCTS_PAGE_SIZE = 8;
@@ -26,7 +33,26 @@ export function ProductListing() {
 
   const { data } = useSuspenseQuery(productsQueryOptions({ ...search, limit, skip }));
   const removedProductIds = useRemovedProductIds();
-  const products = data.products.filter((product) => !removedProductIds.includes(product.id));
+  const createdProducts = useCreatedProducts();
+
+  const isFirstPage = skip === 0;
+  const visibleCreatedProducts = isFirstPage
+    ? createdProducts.filter((product) => matchesCreatedProductFilters(product, search))
+    : [];
+
+  const productById = new Map<number, ProductListItem>(
+    data.products.map((product) => [product.id, { source: "fetched", product }]),
+  );
+
+  for (const product of visibleCreatedProducts) {
+    productById.set(product.id, { source: "created", product });
+  }
+
+  const products = sortProductItems(
+    [...productById.values()].filter((item) => !removedProductIds.includes(item.product.id)),
+    search.sortBy,
+    search.order,
+  );
 
   const totalPages = Math.max(1, Math.ceil(data.total / limit));
   const currentPage = Math.min(totalPages, Math.floor(skip / limit) + 1);
@@ -48,9 +74,13 @@ export function ProductListing() {
       ) : (
         <>
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
+            {products.map((item) =>
+              item.source === "created" ? (
+                <CreatedProductCard key={item.product.id} product={item.product} />
+              ) : (
+                <ProductCard key={item.product.id} product={item.product} />
+              ),
+            )}
           </ul>
           {totalPages > 1 ? (
             <ProductPagination currentPage={currentPage} limit={limit} totalPages={totalPages} />
@@ -67,7 +97,7 @@ function ProductImages({
   title,
 }: {
   productId: number;
-  thumbnail: string;
+  thumbnail?: string;
   title: string;
 }) {
   const update = useOptimisticProductUpdate(productId);
@@ -75,15 +105,22 @@ function ProductImages({
 
   return (
     <div className="aspect-square overflow-hidden bg-muted">
-      <img src={image} alt={title} loading="lazy" className="size-full object-cover" />
+      {image ? (
+        <img src={image} alt={title} loading="lazy" className="size-full object-cover" />
+      ) : null}
     </div>
   );
 }
 
-function ProductCategory({ productId, category }: { productId: number; category: string }) {
+function ProductCategory({ productId, category }: { productId: number; category?: string }) {
   const update = useOptimisticProductUpdate(productId);
+  const optimisticCategory = update?.category ?? category;
 
-  return <p className="text-xs text-muted-foreground capitalize">{update?.category ?? category}</p>;
+  if (!optimisticCategory) {
+    return null;
+  }
+
+  return <p className="text-xs text-muted-foreground capitalize">{optimisticCategory}</p>;
 }
 
 function ProductTitle({ productId, title }: { productId: number; title: string }) {
@@ -97,15 +134,16 @@ function ProductDescription({
   description,
 }: {
   productId: number;
-  description: string;
+  description?: string;
 }) {
   const update = useOptimisticProductUpdate(productId);
+  const optimisticDescription = update?.description ?? description;
 
-  return (
-    <p className="line-clamp-2 text-sm text-muted-foreground">
-      {update?.description ?? description}
-    </p>
-  );
+  if (!optimisticDescription) {
+    return null;
+  }
+
+  return <p className="line-clamp-2 text-sm text-muted-foreground">{optimisticDescription}</p>;
 }
 
 function ProductPrice({
@@ -114,12 +152,17 @@ function ProductPrice({
   discountPercentage,
 }: {
   productId: number;
-  price: number;
-  discountPercentage: number;
+  price?: number;
+  discountPercentage?: number;
 }) {
   const update = useOptimisticProductUpdate(productId);
   const optimisticPrice = update?.price ?? price;
-  const optimisticDiscountPercentage = update?.discountPercentage ?? discountPercentage;
+
+  if (optimisticPrice === undefined) {
+    return null;
+  }
+
+  const optimisticDiscountPercentage = update?.discountPercentage ?? discountPercentage ?? 0;
 
   return (
     <div className="mt-auto flex flex-wrap items-center gap-2">
@@ -130,6 +173,86 @@ function ProductPrice({
         </span>
       ) : null}
     </div>
+  );
+}
+
+function ProductStats({
+  productId,
+  rating,
+  stock,
+}: {
+  productId: number;
+  rating?: number;
+  stock?: number;
+}) {
+  const update = useOptimisticProductUpdate(productId);
+  const optimisticRating = update?.rating ?? rating;
+  const optimisticStock = update?.stock ?? stock;
+
+  if (optimisticRating === undefined && optimisticStock === undefined) {
+    return null;
+  }
+
+  return (
+    <div className="flex items-center justify-between text-xs text-muted-foreground">
+      {optimisticRating !== undefined ? (
+        <span className="flex items-center gap-1">
+          <StarIcon className="size-3.5 fill-current" />
+          {optimisticRating.toFixed(1)}
+        </span>
+      ) : (
+        <span />
+      )}
+      {optimisticStock !== undefined ? (
+        <span>
+          {optimisticStock > 0
+            ? m.products_in_stock({ count: optimisticStock })
+            : m.products_out_of_stock()}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+function CreatedProductCard({ product }: { product: CreatedProduct }) {
+  return (
+    <li className="flex flex-col overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm">
+      <ProductImages
+        productId={product.id}
+        thumbnail={product.thumbnail ?? product.images?.[0]}
+        title={product.title}
+      />
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <ProductCategory productId={product.id} category={product.category} />
+            <ProductTitle productId={product.id} title={product.title} />
+          </div>
+          <div className="flex items-center gap-1">
+            <Link
+              to="/products/$id/edit"
+              params={{ id: product.id }}
+              aria-label={m.products_edit_trigger({ title: product.title })}
+              className={buttonVariants({
+                variant: "ghost",
+                size: "icon-sm",
+                className: "text-muted-foreground",
+              })}
+            >
+              <PencilIcon />
+            </Link>
+            <DeleteProductAlertDialog product={product} />
+          </div>
+        </div>
+        <ProductDescription productId={product.id} description={product.description} />
+        <ProductPrice
+          productId={product.id}
+          price={product.price}
+          discountPercentage={product.discountPercentage}
+        />
+        <ProductStats productId={product.id} rating={product.rating} stock={product.stock} />
+      </div>
+    </li>
   );
 }
 
@@ -165,17 +288,7 @@ function ProductCard({ product }: { product: Product }) {
           price={product.price}
           discountPercentage={product.discountPercentage}
         />
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <StarIcon className="size-3.5 fill-current" />
-            {product.rating.toFixed(1)}
-          </span>
-          <span>
-            {product.stock > 0
-              ? m.products_in_stock({ count: product.stock })
-              : m.products_out_of_stock()}
-          </span>
-        </div>
+        <ProductStats productId={product.id} rating={product.rating} stock={product.stock} />
       </div>
     </li>
   );

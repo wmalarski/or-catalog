@@ -22,13 +22,6 @@ type CreateProductResult = Awaited<ReturnType<typeof createProduct>>;
 type UpdateProductResult = Awaited<ReturnType<typeof updateProduct>>;
 type DeleteProductResult = Awaited<ReturnType<typeof deleteProduct>>;
 
-/**
- * Browser-mode replacement for the TanStack Start server functions.
- *
- * The real handlers run on the server and call DummyJSON through
- * `fetchDummyJson`. In browser tests we run the same HTTP call in the browser
- * so MSW can intercept and mock it at the network layer.
- */
 export const fetchProductsServerFn = vi.fn<
   ({ data }: { data: FetchProductsArgs }) => Promise<FetchProductsResult>
 >(async ({ data }) => {

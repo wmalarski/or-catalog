@@ -21,7 +21,6 @@ import { CategorySelect } from "#/modules/categories/components/category-select"
 import { updateProductListQuery } from "./product-list-query";
 
 type ProductFilters = {
-  q: string;
   category: string;
   minPrice?: number;
   maxPrice?: number;
@@ -46,9 +45,8 @@ export function FilterProducts() {
 
   const [open, setOpen] = useState(false);
 
-  const applyQuery = ({ q, category, minPrice, maxPrice }: ProductFilters) => {
+  const applyQuery = ({ category, minPrice, maxPrice }: ProductFilters) => {
     const nextSearch = updateProductListQuery(search, {
-      q: q.trim() || undefined,
       category: category.trim() || undefined,
       minPrice,
       maxPrice,
@@ -80,12 +78,10 @@ type FilterProductsFormProps = {
 };
 
 function FilterProductsForm({ onApply }: FilterProductsFormProps) {
-  const titleId = useId();
   const categoryId = useId();
   const minPriceId = useId();
   const maxPriceId = useId();
   const search = useSearch({ from: "/_authenticated/" });
-  const defaultTitleQuery = search.q ?? "";
   const defaultCategory = search.category ?? "";
   const defaultMinPrice = search.minPrice === undefined ? "" : String(search.minPrice);
   const defaultMaxPrice = search.maxPrice === undefined ? "" : String(search.maxPrice);
@@ -95,7 +91,6 @@ function FilterProductsForm({ onApply }: FilterProductsFormProps) {
       action={(formData) => {
         const data = decode(formData);
         onApply({
-          q: typeof data.q === "string" ? data.q : "",
           category: typeof data.category === "string" ? data.category : "",
           minPrice: parseOptionalNumber(data.minPrice),
           maxPrice: parseOptionalNumber(data.maxPrice),
@@ -105,15 +100,6 @@ function FilterProductsForm({ onApply }: FilterProductsFormProps) {
     >
       <div className="flex-1 overflow-y-auto p-4">
         <FieldGroup>
-          <Field>
-            <FieldLabel htmlFor={titleId}>{m.products_filter_title_label()}</FieldLabel>
-            <Input
-              id={titleId}
-              name="q"
-              defaultValue={defaultTitleQuery}
-              placeholder={m.products_filter_title_placeholder()}
-            />
-          </Field>
           <Field>
             <FieldLabel htmlFor={categoryId}>{m.products_form_category()}</FieldLabel>
             <CategorySelect id={categoryId} name="category" defaultValue={defaultCategory} />
@@ -154,7 +140,7 @@ function FilterProductsForm({ onApply }: FilterProductsFormProps) {
           type="button"
           variant="outline"
           className="w-full"
-          onClick={() => onApply({ q: "", category: "", minPrice: undefined, maxPrice: undefined })}
+          onClick={() => onApply({ category: "", minPrice: undefined, maxPrice: undefined })}
         >
           {m.products_filter_clear()}
         </Button>

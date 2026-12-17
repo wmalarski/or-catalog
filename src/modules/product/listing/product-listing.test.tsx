@@ -15,7 +15,7 @@ import { createTestRouter, renderWithRouter } from "#/test/router-utils";
 
 import "#/styles.css";
 
-import { ProductListingSection } from "./index";
+import { ProductListingSection } from "./product-listing-section";
 
 vi.mock(
   "#/modules/product/services/functions",
@@ -145,12 +145,10 @@ describe("ProductListing", () => {
     expect(router.state.location.search).toMatchObject({ sortBy: "price", order: "desc" });
   });
 
-  it("updates the product list when a filter is applied", async () => {
+  it("updates the product list as the search query is typed", async () => {
     const router = await renderProductListing();
 
-    await page.getByRole("button", { name: "Filters" }).click();
     await page.getByRole("textbox", { name: "Title" }).fill("Chanel");
-    await page.getByRole("button", { name: "Apply filters" }).click();
 
     await expect.poll(getProductTitles).toEqual(["Chanel Coco Noir Eau De"]);
     expect(router.state.location.search).toMatchObject({ q: "Chanel" });

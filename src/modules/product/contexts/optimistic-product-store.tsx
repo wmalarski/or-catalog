@@ -94,6 +94,12 @@ export function useRemovedProductIds(): number[] {
   return useSelector(store, (snapshot) => snapshot.context.removedProductIds);
 }
 
+export function useCreatedProducts(): CreatedProduct[] {
+  const store = useOptimisticProductStore();
+
+  return useSelector(store, (snapshot) => snapshot.context.createdProducts);
+}
+
 export function isProductRemoved(store: OptimisticProductStore, productId: number): boolean {
   return store.getSnapshot().context.removedProductIds.includes(productId);
 }
