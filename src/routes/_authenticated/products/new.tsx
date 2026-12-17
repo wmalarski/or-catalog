@@ -1,19 +1,11 @@
-import { Link, createFileRoute, redirect } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeftIcon } from "lucide-react";
 
 import { buttonVariants } from "#/components/ui/button";
 import { m } from "#/integrations/paraglide/messages";
-import { isAuthenticatedServerFn } from "#/modules/auth/services/functions";
 import { CreateProductForm } from "#/modules/product/forms/create-product-form";
 
-export const Route = createFileRoute("/products/new")({
-  beforeLoad: async () => {
-    const isAuthenticated = await isAuthenticatedServerFn();
-
-    if (!isAuthenticated) {
-      throw redirect({ to: "/login" });
-    }
-  },
+export const Route = createFileRoute("/_authenticated/products/new")({
   component: NewProductPage,
 });
 

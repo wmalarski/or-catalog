@@ -23,13 +23,13 @@ Development requests to `https://dummyjson.com` are mocked with
 [Mock Service Worker](https://mswjs.io/) so the catalog works offline and with
 deterministic data.
 
-- `src/modules/auth/services/mocks/` — login/profile handlers and mock auth profile data.
+- `src/modules/auth/services/mocks/` — login handler.
 - `src/modules/categories/services/mocks/` — category handlers and mock category data.
 - `src/modules/product/services/mocks/` — product handlers and in-memory mock product dataset (24 products across 8 categories).
-- `src/mocks/handlers.ts` — aggregates the module handlers.
-- `src/mocks/browser.ts` — browser worker setup, started from `src/client.tsx`.
-- `src/mocks/server-runtime.ts` — server-side fetch interception for the server dev runtime, started from `src/server.ts`.
-- `src/mocks/utils.ts` — shared dummyjson origin and request parsing helpers.
+- `src/integrations/mocks/handlers.ts` — aggregates the module handlers.
+- `src/integrations/mocks/browser.ts` — browser worker setup, started from `src/client.tsx`.
+- `src/integrations/mocks/server-runtime.ts` — server-side fetch interception for the server dev runtime, started from `src/server.ts`.
+- `src/integrations/mocks/utils.ts` — shared dummyjson origin and request parsing helpers.
 
 Mocking is enabled only in development builds; production calls the real API.
 Any non-empty username and password works on the login form, and product

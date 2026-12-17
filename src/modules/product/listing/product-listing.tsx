@@ -19,7 +19,7 @@ import { SortProducts } from "./sort-products";
 const PRODUCTS_PAGE_SIZE = 8;
 
 export function ProductListing() {
-  const search = useSearch({ from: "/" });
+  const search = useSearch({ from: "/_authenticated/" });
 
   const limit = search.limit && search.limit > 0 ? search.limit : PRODUCTS_PAGE_SIZE;
   const skip = search.skip ?? 0;

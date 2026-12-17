@@ -41,7 +41,7 @@ const parseOptionalNumber = (value: unknown) => {
 };
 
 export function FilterProducts() {
-  const search = useSearch({ from: "/" });
+  const search = useSearch({ from: "/_authenticated/" });
   const navigate = useNavigate({ from: "/" });
 
   const [open, setOpen] = useState(false);
@@ -84,7 +84,7 @@ function FilterProductsForm({ onApply }: FilterProductsFormProps) {
   const categoryId = useId();
   const minPriceId = useId();
   const maxPriceId = useId();
-  const search = useSearch({ from: "/" });
+  const search = useSearch({ from: "/_authenticated/" });
   const defaultTitleQuery = search.q ?? "";
   const defaultCategory = search.category ?? "";
   const defaultMinPrice = search.minPrice === undefined ? "" : String(search.minPrice);

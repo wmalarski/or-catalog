@@ -1,17 +1,16 @@
-import { Link, createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { ArrowLeftIcon } from "lucide-react";
 import * as v from "valibot";
 
 import { buttonVariants } from "#/components/ui/button";
 import { m } from "#/integrations/paraglide/messages";
 import { DummyJsonFetchError } from "#/integrations/dummy-json/error";
-import { isAuthenticatedServerFn } from "#/modules/auth/services/functions";
 import { isProductRemoved } from "#/modules/product/contexts/optimistic-product-store";
 import { EditProductForm } from "#/modules/product/forms/edit-product-form";
 import { productQueryOptions } from "#/modules/product/services/options";
 import { productIdParamSchema } from "#/modules/product/services/schema";
 
-export const Route = createFileRoute("/products/$id/edit")({
+export const Route = createFileRoute("/_authenticated/products/$id/edit")({
   params: {
     parse: (params) => {
       const result = v.safeParse(productIdParamSchema, params);
@@ -20,13 +19,6 @@ export const Route = createFileRoute("/products/$id/edit")({
     stringify: (params) => ({
       id: String(params.id),
     }),
-  },
-  beforeLoad: async () => {
-    const isAuthenticated = await isAuthenticatedServerFn();
-
-    if (!isAuthenticated) {
-      throw redirect({ to: "/login" });
-    }
   },
   loader: async ({ context, params }) => {
     const id = params.id;

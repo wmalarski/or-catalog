@@ -1,8 +1,6 @@
 import { http, HttpResponse } from "msw/http";
 
-import { DUMMY_JSON_ORIGIN, readJsonBody } from "#/mocks/utils";
-
-import { authProfile } from "./data";
+import { DUMMY_JSON_ORIGIN, readJsonBody } from "#/integrations/mocks/utils";
 
 export const authHandlers = [
   http.post(`${DUMMY_JSON_ORIGIN}/auth/login`, async ({ request }) => {
@@ -25,18 +23,5 @@ export const authHandlers = [
       accessToken: `mock-access-token-${username}`,
       refreshToken: `mock-refresh-token-${username}`,
     });
-  }),
-
-  http.get(`${DUMMY_JSON_ORIGIN}/auth/me`, ({ request }) => {
-    const authorization = request.headers.get("authorization");
-    if (!authorization?.startsWith("Bearer ")) {
-      return HttpResponse.json({ message: "Token not provided" }, { status: 401 });
-    }
-
-    const token = authorization.slice("Bearer ".length);
-    const username = token.startsWith("mock-access-token-")
-      ? token.slice("mock-access-token-".length)
-      : undefined;
-    return HttpResponse.json(username ? { ...authProfile, username } : authProfile);
   }),
 ];

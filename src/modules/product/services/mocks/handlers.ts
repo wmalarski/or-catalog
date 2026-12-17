@@ -1,7 +1,7 @@
 import { http, HttpResponse } from "msw/http";
 import type { JsonBodyType } from "msw";
 
-import { DUMMY_JSON_ORIGIN, readJsonBody } from "#/mocks/utils";
+import { DUMMY_JSON_ORIGIN, readJsonBody } from "#/integrations/mocks/utils";
 
 import {
   addMockProduct,
@@ -123,9 +123,6 @@ export const productHandlers = [
   }),
 
   http.patch(`${DUMMY_JSON_ORIGIN}/products/:id`, ({ params, request }) =>
-    handleUpdateProduct(String(params.id), request),
-  ),
-  http.put(`${DUMMY_JSON_ORIGIN}/products/:id`, ({ params, request }) =>
     handleUpdateProduct(String(params.id), request),
   ),
 

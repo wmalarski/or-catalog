@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getCookie, setCookie } from "@tanstack/react-start/server";
+import { deleteCookie, getCookie, setCookie } from "@tanstack/react-start/server";
 import { loginSchema } from "./schema";
 import { loginMutation } from "./server";
 
@@ -24,3 +24,7 @@ export const loginMutationSeverFn = createServerFn({ method: "POST" })
 
     return rest;
   });
+
+export const logoutMutationServerFn = createServerFn({ method: "POST" }).handler(async () => {
+  deleteCookie("accessToken", authCookieOptions);
+});

@@ -8,6 +8,7 @@
   "login_password": "Password",
   "login_failed": "Login failed",
   "login_submit": "Log in",
+  "logout_button": "Log out",
   "not_found_title": "Page not found",
   "not_found_description": "The page you're looking for doesn't exist or has been moved.",
   "not_found_back_home": "Back to home",

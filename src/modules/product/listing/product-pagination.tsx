@@ -11,7 +11,7 @@ type ProductPaginationProps = {
 };
 
 export function ProductPagination({ currentPage, limit, totalPages }: ProductPaginationProps) {
-  const search = useSearch({ from: "/" });
+  const search = useSearch({ from: "/_authenticated/" });
   const navigate = useNavigate({ from: "/" });
 
   return (

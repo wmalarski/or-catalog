@@ -5,7 +5,7 @@ import { StartClient } from "@tanstack/react-start/client";
 const enableMocking = async () => {
   if (!import.meta.env.DEV) return;
 
-  const { worker } = await import("./mocks/browser");
+  const { worker } = await import("./integrations/mocks/browser");
   await worker.start({ onUnhandledFrame: "bypass" });
 };
 

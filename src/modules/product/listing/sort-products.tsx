@@ -36,7 +36,7 @@ const sortOptions = [
 
 export function SortProducts() {
   const id = useId();
-  const search = useSearch({ from: "/" });
+  const search = useSearch({ from: "/_authenticated/" });
   const navigate = useNavigate({ from: "/" });
 
   const options = sortOptions.map((option) => ({

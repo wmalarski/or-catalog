@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from "#/components/ui/select";
 import { Skeleton } from "#/components/ui/skeleton";
-import { cn } from "#/lib/utils";
+import { cn } from "cn";
 import { m } from "#/integrations/paraglide/messages";
 
 import { productCategoriesQueryOptions } from "#/modules/categories/services/options";

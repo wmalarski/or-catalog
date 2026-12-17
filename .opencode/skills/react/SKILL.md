@@ -80,5 +80,5 @@ Do not use `useEffect` in components.
 - Use `type` imports (`import type { ReactNode } from "react"`) and explicit prop types.
 - Import via the `#/` alias (for example `#/components/ui/button`, `#/integrations/paraglide/messages`).
 - Use `useId()` for input ids and connect `Label` with `htmlFor`/`id`; keep `name` attributes on fields used with `FormData`.
-- Use semantic Tailwind theme tokens (`bg-card`, `text-muted-foreground`, `text-destructive`, etc.) and `cn` from `#/lib/utils` (or `cn` package) for class merging.
+- Use semantic Tailwind theme tokens (`bg-card`, `text-muted-foreground`, `text-destructive`, etc.) and `cn` from the `cn` package for class merging.
 - Run `vp check` after changes to format, lint, and type check.

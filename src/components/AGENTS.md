@@ -6,7 +6,6 @@ The design system lives in `src/components`. It is built with [shadcn/ui](https:
 
 - `src/components/ui/` — reusable shadcn/ui primitives. These are the building blocks for all layouts and features.
 - Feature-specific components belong in their module under `src/modules/<module>/` (for example `src/modules/product/listing/`), and should compose primitives from `src/components/ui/` instead of re-implementing them.
-- `src/lib/utils.ts` contains shared helpers.
 - `src/styles.css` defines the Tailwind v4 theme tokens (CSS variables such as `--primary`, `--muted`, `--accent`, `--card`, `--destructive`).
 
 ## Installed Components
@@ -31,8 +30,8 @@ Check this list and `src/components/ui/` before building anything new.
 
 ## Conventions
 
-- Import UI primitives from `#/components/ui/<component>`; import shared helpers from `#/lib/utils`.
-- Use the `cn` helper from the `cn` package (also available as `cn` in `#/lib/utils`) to merge Tailwind classes.
+- Import UI primitives from `#/components/ui/<component>`.
+- Use the `cn` helper from the `cn` package to merge Tailwind classes.
 - Use semantic theme classes (`bg-background`, `text-foreground`, `bg-card`, `text-muted-foreground`, `bg-accent`, `border`, `bg-primary`, `text-destructive`, etc.) instead of hard-coded colors so light and dark themes keep working.
 - Keep generated components in the shadcn style: `React.ComponentProps<"...">` typing, `data-slot` attributes, named function declarations, and `export { Component }` at the bottom. Do not rewrite generated primitives into default exports.
 - Use `lucide-react` for icons.

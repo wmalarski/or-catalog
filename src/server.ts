@@ -4,7 +4,7 @@ import handler from "@tanstack/react-start/server-entry";
 let serverMocksReady: Promise<void> | undefined;
 
 if (import.meta.env.DEV) {
-  serverMocksReady = import("./mocks/server-runtime").then(({ startMswServer }) => {
+  serverMocksReady = import("./integrations/mocks/server-runtime").then(({ startMswServer }) => {
     startMswServer();
   });
 }

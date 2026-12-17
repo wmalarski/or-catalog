@@ -1,19 +1,11 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
 
 import { m } from "#/integrations/paraglide/messages";
-import { isAuthenticatedServerFn } from "#/modules/auth/services/functions";
 import { ProductListingSection } from "#/modules/product/listing";
 import { fetchProductsSchema } from "#/modules/product/services/schema";
 
-export const Route = createFileRoute("/")({
-  beforeLoad: async () => {
-    const isAuthenticated = await isAuthenticatedServerFn();
-
-    if (!isAuthenticated) {
-      throw redirect({ to: "/login" });
-    }
-  },
+export const Route = createFileRoute("/_authenticated/")({
   component: Home,
   validateSearch: v.union([fetchProductsSchema]),
 });
