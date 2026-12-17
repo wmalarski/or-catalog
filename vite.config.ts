@@ -1,4 +1,5 @@
 import { defineConfig, lazyPlugins } from "vite-plus";
+import { playwright } from "vite-plus/test/browser-playwright";
 import { devtools } from "@tanstack/devtools-vite";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { msw } from "msw/vite";
@@ -40,7 +41,29 @@ const config = defineConfig({
       "e18e/prefer-static-regex": "error",
       "e18e/prefer-string-fromcharcode": "error",
     },
+    overrides: [
+      {
+        files: ["src/**/*.test.{ts,tsx}", "src/test/**/*.{ts,tsx}"],
+        plugins: ["vitest"],
+        rules: {
+          "vitest/consistent-test-it": ["error", { fn: "it" }],
+          "vitest/no-disabled-tests": "error",
+          "vitest/no-focused-tests": "error",
+          "vitest/valid-expect": "error",
+        },
+      },
+    ],
     options: { typeAware: true, typeCheck: true },
+  },
+  test: {
+    include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    setupFiles: ["./src/test/setup.ts"],
+    browser: {
+      enabled: true,
+      provider: playwright(),
+      headless: true,
+      instances: [{ browser: "chromium" }],
+    },
   },
   resolve: { tsconfigPaths: true },
   plugins: lazyPlugins(() => [

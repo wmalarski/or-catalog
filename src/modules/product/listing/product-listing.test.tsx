@@ -1,0 +1,158 @@
+import { Outlet, createRoute } from "@tanstack/react-router";
+import { http, HttpResponse } from "msw/http";
+import * as v from "valibot";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { page } from "vite-plus/test/browser/context";
+
+import { worker } from "#/integrations/mocks/browser";
+import {
+  OptimisticProductStoreProvider,
+  createOptimisticProductStore,
+} from "#/modules/product/contexts/optimistic-product-store";
+import { resetMockProducts } from "#/modules/product/services/mocks/data";
+import { fetchProductsSchema } from "#/modules/product/services/schema";
+import { createTestRouter, renderWithRouter } from "#/test/router-utils";
+
+import "#/styles.css";
+
+import { ProductListingSection } from "./index";
+
+vi.mock(
+  "#/modules/product/services/functions",
+  () => import("#/modules/product/services/mocks/functions"),
+);
+vi.mock(
+  "#/modules/categories/services/functions",
+  () => import("#/modules/categories/services/mocks/functions"),
+);
+
+function createProductListingRouter() {
+  const optimisticProductStore = createOptimisticProductStore();
+
+  const router = createTestRouter((rootRoute) => {
+    const authenticatedRoute = createRoute({
+      getParentRoute: () => rootRoute,
+      id: "/_authenticated",
+      component: () => <Outlet />,
+    });
+
+    const indexRoute = createRoute({
+      getParentRoute: () => authenticatedRoute,
+      path: "/",
+      validateSearch: v.union([fetchProductsSchema]),
+      component: () => (
+        <OptimisticProductStoreProvider store={optimisticProductStore}>
+          <ProductListingSection />
+        </OptimisticProductStoreProvider>
+      ),
+    });
+
+    const newProductRoute = createRoute({
+      getParentRoute: () => authenticatedRoute,
+      path: "/products/new",
+      component: () => null,
+    });
+
+    const editProductRoute = createRoute({
+      getParentRoute: () => authenticatedRoute,
+      path: "/products/$id/edit",
+      component: () => null,
+    });
+
+    return [authenticatedRoute.addChildren([indexRoute, newProductRoute, editProductRoute])];
+  });
+
+  return router;
+}
+
+async function renderProductListing() {
+  const router = createProductListingRouter();
+  await renderWithRouter(router);
+
+  await expect
+    .element(page.getByRole("heading", { name: "Essence Mascara Lash Princess" }))
+    .toBeInTheDocument();
+
+  return router;
+}
+
+function getProductTitles(): string[] {
+  return page
+    .getByRole("heading", { level: 2 })
+    .elements()
+    .map((element) => element.textContent?.trim() ?? "");
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  resetMockProducts();
+  worker.use(http.get("https://picsum.photos/**", () => new HttpResponse(null, { status: 200 })));
+});
+
+describe("ProductListing", () => {
+  it("removes a product from the list after confirming deletion", async () => {
+    await renderProductListing();
+
+    await page.getByRole("button", { name: "Delete Essence Mascara Lash Princess" }).click();
+
+    const dialog = page.getByRole("alertdialog");
+    await expect.element(dialog).toBeInTheDocument();
+    await dialog.getByRole("button", { name: "Delete product" }).click();
+
+    await expect
+      .element(page.getByRole("heading", { name: "Essence Mascara Lash Princess" }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("heading", { name: "Knives Set Stainless Steel" }))
+      .toBeInTheDocument();
+  });
+
+  it("changes the product order when the sort changes", async () => {
+    const router = await renderProductListing();
+
+    await page.getByLabelText("Sort by").click();
+    await page.getByRole("option", { name: "Price ascending" }).click();
+
+    await expect
+      .poll(getProductTitles)
+      .toEqual([
+        "Fresh Red Apples",
+        "Golden Cooking Oil",
+        "Eco Bamboo Spatula",
+        "Essence Mascara Lash Princess",
+        "Premium Beef Steak",
+        "Powder Canister",
+        "Eyeshadow Palette with Mirror",
+        "Hand Blender Pro",
+      ]);
+    expect(router.state.location.search).toMatchObject({ sortBy: "price", order: "asc" });
+
+    await page.getByLabelText("Sort by").click();
+    await page.getByRole("option", { name: "Price descending" }).click();
+
+    await expect
+      .poll(getProductTitles)
+      .toEqual([
+        "Annibale Colombo Sofa",
+        "Apple MacBook Pro 14 Inch",
+        "iPhone 15 Pro",
+        "Asus Zenbook 14",
+        "Samsung Galaxy S24",
+        "Lenovo Yoga 360",
+        "Google Pixel 8",
+        "Prada Women Bag",
+      ]);
+    expect(router.state.location.search).toMatchObject({ sortBy: "price", order: "desc" });
+  });
+
+  it("updates the product list when a filter is applied", async () => {
+    const router = await renderProductListing();
+
+    await page.getByRole("button", { name: "Filters" }).click();
+    await page.getByRole("textbox", { name: "Title" }).fill("Chanel");
+    await page.getByRole("button", { name: "Apply filters" }).click();
+
+    await expect.poll(getProductTitles).toEqual(["Chanel Coco Noir Eau De"]);
+    expect(router.state.location.search).toMatchObject({ q: "Chanel" });
+  });
+});

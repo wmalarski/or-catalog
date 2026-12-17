@@ -36,6 +36,25 @@ Any non-empty username and password works on the login form, and product
 create/update/delete operations update the in-memory dataset for the current
 dev session.
 
+## Testing
+
+Component integration tests run with Vitest in browser mode using Playwright.
+MSW's browser worker mocks network requests in tests, and
+`src/test/router-utils.tsx` provides helpers for rendering components with a
+TanStack Router memory history and TanStack Query client.
+
+```bash
+vp test
+vp test watch
+```
+
+Install the matching Chromium build before running browser tests on a new
+machine:
+
+```bash
+vp exec playwright install chromium
+```
+
 ## Styling
 
 This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
