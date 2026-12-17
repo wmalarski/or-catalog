@@ -1,26 +1,60 @@
 import { defineConfig, lazyPlugins } from "vite-plus";
 import { devtools } from "@tanstack/devtools-vite";
+import { paraglideVitePlugin } from "@inlang/paraglide-js";
+import { msw } from "msw/vite";
 
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 
 import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { cloudflare } from "@cloudflare/vite-plugin";
 
 const config = defineConfig({
   staged: {
     "*": "vp check --fix",
   },
-  fmt: {},
+  fmt: {
+    ignorePatterns: ["src/integrations/paraglide/**", "src/routeTree.gen.ts"],
+  },
   lint: {
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
-    rules: { "vite-plus/prefer-vite-plus-imports": "error" },
+    plugins: ["unicorn", "typescript", "oxc", "react"],
+    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }, "@e18e/eslint-plugin"],
+    rules: {
+      "vite-plus/prefer-vite-plus-imports": "error",
+      "typescript/no-deprecated": "error",
+      "e18e/prefer-array-at": "error",
+      "e18e/prefer-array-fill": "error",
+      "e18e/prefer-includes": "error",
+      "e18e/prefer-array-to-reversed": "error",
+      "e18e/prefer-array-to-sorted": "error",
+      "e18e/prefer-array-to-spliced": "error",
+      "e18e/prefer-nullish-coalescing": "error",
+      "e18e/prefer-object-has-own": "error",
+      "e18e/prefer-spread-syntax": "error",
+      "e18e/prefer-url-canparse": "error",
+      "e18e/ban-dependencies": "error",
+      "e18e/prefer-array-from-map": "error",
+      "e18e/prefer-timer-args": "error",
+      "e18e/prefer-date-now": "error",
+      "e18e/prefer-regex-test": "error",
+      "e18e/prefer-array-some": "error",
+      "e18e/prefer-static-regex": "error",
+      "e18e/prefer-string-fromcharcode": "error",
+    },
     options: { typeAware: true, typeCheck: true },
   },
   resolve: { tsconfigPaths: true },
   plugins: lazyPlugins(() => [
+    paraglideVitePlugin({
+      project: "./project.inlang",
+      outdir: "./src/integrations/paraglide",
+      outputStructure: "message-modules",
+      cookieName: "PARAGLIDE_LOCALE",
+      strategy: ["url", "cookie", "preferredLanguage", "baseLocale"],
+      trailingSlash: "never",
+      emitTsDeclarations: true,
+    }),
     devtools(),
-    cloudflare({ viteEnvironment: { name: "ssr" } }),
+    msw(),
     tailwindcss(),
     tanstackStart(),
     viteReact(),

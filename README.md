@@ -17,6 +17,25 @@ To build this application for production:
 npm run build
 ```
 
+## Mocking dummyjson with MSW
+
+Development requests to `https://dummyjson.com` are mocked with
+[Mock Service Worker](https://mswjs.io/) so the catalog works offline and with
+deterministic data.
+
+- `src/modules/auth/services/mocks/` — login/profile handlers and mock auth profile data.
+- `src/modules/categories/services/mocks/` — category handlers and mock category data.
+- `src/modules/product/services/mocks/` — product handlers and in-memory mock product dataset (24 products across 8 categories).
+- `src/mocks/handlers.ts` — aggregates the module handlers.
+- `src/mocks/browser.ts` — browser worker setup, started from `src/client.tsx`.
+- `src/mocks/server-runtime.ts` — server-side fetch interception for the server dev runtime, started from `src/server.ts`.
+- `src/mocks/utils.ts` — shared dummyjson origin and request parsing helpers.
+
+Mocking is enabled only in development builds; production calls the real API.
+Any non-empty username and password works on the login form, and product
+create/update/delete operations update the in-memory dataset for the current
+dev session.
+
 ## Styling
 
 This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
@@ -29,18 +48,6 @@ If you prefer not to use Tailwind CSS:
 2. Replace the Tailwind import in `src/styles.css` with your own styles
 3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
 4. Remove `@tailwindcss/vite` and `tailwindcss` from `package.json`
-
-## Deploy to Cloudflare Workers
-
-This project uses the Cloudflare Vite plugin (configured in `vite.config.ts`) and `wrangler.jsonc`:
-
-1. Install Wrangler: `npm install -g wrangler`
-2. Authenticate: `wrangler login`
-3. Deploy: `npx wrangler deploy`
-
-For production env vars, run `wrangler secret put MY_VAR` for each secret listed in `.env.example`. Public (non-secret) vars go in `wrangler.jsonc` under `vars`.
-
-KV, D1, R2, and Durable Object bindings are configured in `wrangler.jsonc` — see https://developers.cloudflare.com/workers/wrangler/configuration/.
 
 ## Shadcn
 
