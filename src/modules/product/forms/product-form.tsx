@@ -1,10 +1,11 @@
 import { useId } from "react";
 import { useFormStatus } from "react-dom";
 import { decode } from "decode-formdata";
-import { AlertCircleIcon } from "lucide-react";
+import { AlertCircleIcon, Loader2Icon } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import { Button } from "#/components/ui/button";
+import { Card, CardContent } from "#/components/ui/card";
 import { Field, FieldGroup, FieldLabel } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import { Textarea } from "#/components/ui/textarea";
@@ -114,57 +115,71 @@ export function ProductForm({ state, formAction, submitLabel, errorTitle }: Prod
   const categoryId = useId();
 
   return (
-    <form action={formAction}>
-      <FieldGroup className="gap-4">
-        <Field>
-          <FieldLabel htmlFor={titleId}>{m.products_form_title()}</FieldLabel>
-          <Input
-            id={titleId}
-            name="title"
-            defaultValue={state.values.title}
-            placeholder={m.products_form_title_placeholder()}
-            required
-          />
-        </Field>
+    <Card>
+      <CardContent>
+        <form action={formAction}>
+          <FieldGroup className="gap-4">
+            <Field>
+              <FieldLabel htmlFor={titleId}>{m.products_form_title()}</FieldLabel>
+              <Input
+                id={titleId}
+                name="title"
+                defaultValue={state.values.title}
+                placeholder={m.products_form_title_placeholder()}
+                required
+              />
+            </Field>
 
-        <Field>
-          <FieldLabel htmlFor={priceId}>{m.products_form_price()}</FieldLabel>
-          <Input
-            id={priceId}
-            name="price"
-            type="number"
-            inputMode="decimal"
-            min={0}
-            step="0.01"
-            defaultValue={state.values.price}
-          />
-        </Field>
+            <Field>
+              <FieldLabel htmlFor={priceId}>{m.products_form_price()}</FieldLabel>
+              <Input
+                id={priceId}
+                name="price"
+                type="number"
+                inputMode="decimal"
+                min={0}
+                step="0.01"
+                defaultValue={state.values.price}
+              />
+            </Field>
 
-        <Field>
-          <FieldLabel htmlFor={descriptionId}>{m.products_form_description()}</FieldLabel>
-          <Textarea id={descriptionId} name="description" defaultValue={state.values.description} />
-        </Field>
+            <Field>
+              <FieldLabel htmlFor={descriptionId}>{m.products_form_description()}</FieldLabel>
+              <Textarea
+                id={descriptionId}
+                name="description"
+                defaultValue={state.values.description}
+              />
+            </Field>
 
-        <Field>
-          <FieldLabel htmlFor={imagesId}>{m.products_form_images()}</FieldLabel>
-          <Textarea
-            id={imagesId}
-            name="images"
-            defaultValue={state.values.images}
-            placeholder={m.products_form_images_placeholder()}
-          />
-        </Field>
+            <Field>
+              <FieldLabel htmlFor={imagesId}>{m.products_form_images()}</FieldLabel>
+              <Textarea
+                id={imagesId}
+                name="images"
+                defaultValue={state.values.images}
+                placeholder={m.products_form_images_placeholder()}
+              />
+            </Field>
 
-        <Field>
-          <FieldLabel htmlFor={categoryId}>{m.products_form_category()}</FieldLabel>
-          <CategorySelect id={categoryId} name="category" defaultValue={state.values.category} />
-        </Field>
+            <Field>
+              <FieldLabel htmlFor={categoryId}>{m.products_form_category()}</FieldLabel>
+              <CategorySelect
+                id={categoryId}
+                name="category"
+                defaultValue={state.values.category}
+              />
+            </Field>
 
-        {state.error ? <ProductFormErrorAlert title={errorTitle} message={state.error} /> : null}
+            {state.error ? (
+              <ProductFormErrorAlert title={errorTitle} message={state.error} />
+            ) : null}
 
-        <ProductFormSubmitButton label={submitLabel} />
-      </FieldGroup>
-    </form>
+            <ProductFormSubmitButton label={submitLabel} />
+          </FieldGroup>
+        </form>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -182,7 +197,8 @@ function ProductFormSubmitButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
 
   return (
-    <Button type="submit" disabled={pending}>
+    <Button type="submit" disabled={pending} aria-busy={pending}>
+      {pending ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : null}
       {label}
     </Button>
   );

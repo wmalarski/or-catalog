@@ -10,21 +10,24 @@ The design system lives in `src/components`. It is built with [shadcn/ui](https:
 
 ## Installed Components
 
-| Component  | Import                       | Notes                                                            |
-| ---------- | ---------------------------- | ---------------------------------------------------------------- |
-| Alert      | `#/components/ui/alert`      | `Alert`, `AlertTitle`, `AlertDescription`, `AlertAction`         |
-| Button     | `#/components/ui/button`     | `Button`, `buttonVariants` (`variant`, `size`, `render`)         |
-| Drawer     | `#/components/ui/drawer`     | Base UI Drawer primitives                                        |
-| Field      | `#/components/ui/field`      | `Field`, `FieldLabel`, `FieldGroup`, `FieldError`, etc.          |
-| Input      | `#/components/ui/input`      |                                                                  |
-| Label      | `#/components/ui/label`      |                                                                  |
-| Pagination | `#/components/ui/pagination` | `Pagination`, `InteractivePagination`, `PaginationContent`, etc. |
-| Select     | `#/components/ui/select`     | Base UI Select primitives                                        |
-| Separator  | `#/components/ui/separator`  | Base UI Separator                                                |
-| Skeleton   | `#/components/ui/skeleton`   | Loading placeholders                                             |
-| Slider     | `#/components/ui/slider`     | Base UI Slider                                                   |
-| Switch     | `#/components/ui/switch`     | Base UI Switch                                                   |
-| Textarea   | `#/components/ui/textarea`   |                                                                  |
+| Component  | Import                        | Notes                                                                 |
+| ---------- | ----------------------------- | --------------------------------------------------------------------- |
+| Alert      | `#/components/ui/alert`       | `Alert`, `AlertTitle`, `AlertDescription`, `AlertAction`              |
+| Button     | `#/components/ui/button`      | `Button`, `buttonVariants` (`variant`, `size`, `render`)              |
+| ButtonLink | `#/components/ui/button-link` | TanStack Router `Link` styled with `buttonVariants`                   |
+| Card       | `#/components/ui/card`        | `Card`, `CardHeader`, `CardTitle`, `CardDescription`, etc.            |
+| Drawer     | `#/components/ui/drawer`      | Base UI Drawer primitives                                             |
+| Field      | `#/components/ui/field`       | `Field`, `FieldLabel`, `FieldGroup`, `FieldError`, etc.               |
+| Hero       | `#/components/ui/hero`        | `Hero.Container`, `Hero.Heading`, `Hero.Description`, `Hero.HomeLink` |
+| Input      | `#/components/ui/input`       |                                                                       |
+| Label      | `#/components/ui/label`       |                                                                       |
+| Pagination | `#/components/ui/pagination`  | `Pagination`, `InteractivePagination`, `PaginationContent`, etc.      |
+| Select     | `#/components/ui/select`      | Base UI Select primitives                                             |
+| Separator  | `#/components/ui/separator`   | Base UI Separator                                                     |
+| Skeleton   | `#/components/ui/skeleton`    | Loading placeholders                                                  |
+| Slider     | `#/components/ui/slider`      | Base UI Slider                                                        |
+| Switch     | `#/components/ui/switch`      | Base UI Switch                                                        |
+| Textarea   | `#/components/ui/textarea`    |                                                                       |
 
 Check this list and `src/components/ui/` before building anything new.
 

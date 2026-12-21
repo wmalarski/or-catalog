@@ -1,7 +1,6 @@
-import { Link } from "@tanstack/react-router";
 import { ArrowLeftIcon, SearchXIcon } from "lucide-react";
 
-import { buttonVariants } from "#/components/ui/button";
+import { ButtonLink } from "#/components/ui/button-link";
 import { m } from "#/integrations/paraglide/messages";
 
 export function NotFound() {
@@ -13,10 +12,10 @@ export function NotFound() {
         <h1 className="text-3xl font-bold">{m.not_found_title()}</h1>
         <p className="max-w-md text-sm text-muted-foreground">{m.not_found_description()}</p>
       </div>
-      <Link to="/" className={buttonVariants({ variant: "outline" })}>
+      <ButtonLink to="/" variant="outline">
         <ArrowLeftIcon />
         {m.not_found_back_home()}
-      </Link>
+      </ButtonLink>
     </main>
   );
 }

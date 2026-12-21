@@ -28,7 +28,6 @@ deterministic data.
 - `src/modules/product/services/mocks/` — product handlers and in-memory mock product dataset (24 products across 8 categories).
 - `src/integrations/mocks/handlers.ts` — aggregates the module handlers.
 - `src/integrations/mocks/browser.ts` — browser worker setup, started from `src/client.tsx`.
-- `src/integrations/mocks/server-runtime.ts` — server-side fetch interception for the server dev runtime, started from `src/server.ts`.
 - `src/integrations/mocks/utils.ts` — shared dummyjson origin and request parsing helpers.
 
 Mocking is enabled only in development builds; production calls the real API.

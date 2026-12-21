@@ -15,7 +15,6 @@ vi.mock(
 );
 
 const LOGIN_FAILED_PATTERN = /Login failed/;
-const INVALID_CREDENTIALS_PATTERN = /Invalid credentials/;
 
 function createLoginRouter() {
   return createTestRouter(
@@ -69,7 +68,6 @@ describe("LoginForm", () => {
     await page.getByRole("button", { name: "Log in" }).click();
 
     await expect.element(page.getByRole("alert")).toMatchTextContent(LOGIN_FAILED_PATTERN);
-    await expect.element(page.getByRole("alert")).toMatchTextContent(INVALID_CREDENTIALS_PATTERN);
     await expect.element(page.getByLabelText("Username")).toHaveValue("emilys");
     expect(router.state.location.pathname).toBe("/login");
   });

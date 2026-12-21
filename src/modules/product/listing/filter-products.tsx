@@ -1,7 +1,8 @@
 import { useId, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { decode } from "decode-formdata";
-import { SlidersHorizontalIcon } from "lucide-react";
+import { Loader2Icon, SlidersHorizontalIcon } from "lucide-react";
 
 import { Button } from "#/components/ui/button";
 import {
@@ -133,9 +134,7 @@ function FilterProductsForm({ onApply }: FilterProductsFormProps) {
         </FieldGroup>
       </div>
       <DrawerFooter>
-        <Button type="submit" className="w-full">
-          {m.products_filter_apply()}
-        </Button>
+        <FilterSubmitButton />
         <Button
           type="button"
           variant="outline"
@@ -146,5 +145,16 @@ function FilterProductsForm({ onApply }: FilterProductsFormProps) {
         </Button>
       </DrawerFooter>
     </form>
+  );
+}
+
+function FilterSubmitButton() {
+  const { pending } = useFormStatus();
+
+  return (
+    <Button type="submit" className="w-full" disabled={pending} aria-busy={pending}>
+      {pending ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : null}
+      {m.products_filter_apply()}
+    </Button>
   );
 }

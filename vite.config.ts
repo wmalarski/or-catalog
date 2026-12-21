@@ -17,7 +17,19 @@ const config = defineConfig({
     ignorePatterns: ["src/integrations/paraglide/**", "src/routeTree.gen.ts"],
   },
   lint: {
-    plugins: ["unicorn", "typescript", "oxc", "react"],
+    plugins: [
+      "unicorn",
+      "typescript",
+      "oxc",
+      "react",
+      "eslint",
+      "import",
+      "react-perf",
+      "jsx-a11y",
+      "node",
+      "promise",
+      "vitest",
+    ],
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }, "@e18e/eslint-plugin"],
     rules: {
       "vite-plus/prefer-vite-plus-imports": "error",

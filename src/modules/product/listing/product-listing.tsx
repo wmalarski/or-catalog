@@ -1,8 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link, useSearch } from "@tanstack/react-router";
+import { useSearch } from "@tanstack/react-router";
 import { PencilIcon, PlusIcon, StarIcon } from "lucide-react";
 
-import { buttonVariants } from "#/components/ui/button";
+import { ButtonLink } from "#/components/ui/button-link";
 import { m } from "#/integrations/paraglide/messages";
 import {
   useCreatedProducts,
@@ -60,10 +60,10 @@ export function ProductListing() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link to="/products/new" className={buttonVariants({ size: "sm" })}>
+        <ButtonLink to="/products/new" size="sm">
           <PlusIcon />
           {m.products_add()}
-        </Link>
+        </ButtonLink>
         <div className="flex flex-wrap items-center gap-2">
           <SortProducts />
           <FilterProducts />
@@ -229,18 +229,16 @@ function CreatedProductCard({ product }: { product: CreatedProduct }) {
             <ProductTitle productId={product.id} title={product.title} />
           </div>
           <div className="flex items-center gap-1">
-            <Link
+            <ButtonLink
               to="/products/$id/edit"
               params={{ id: product.id }}
               aria-label={m.products_edit_trigger({ title: product.title })}
-              className={buttonVariants({
-                variant: "ghost",
-                size: "icon-sm",
-                className: "text-muted-foreground",
-              })}
+              variant="ghost"
+              size="icon-sm"
+              className="text-muted-foreground"
             >
               <PencilIcon />
-            </Link>
+            </ButtonLink>
             <DeleteProductAlertDialog product={product} />
           </div>
         </div>
@@ -267,18 +265,16 @@ function ProductCard({ product }: { product: Product }) {
             <ProductTitle productId={product.id} title={product.title} />
           </div>
           <div className="flex items-center gap-1">
-            <Link
+            <ButtonLink
               to="/products/$id/edit"
               params={{ id: product.id }}
               aria-label={m.products_edit_trigger({ title: product.title })}
-              className={buttonVariants({
-                variant: "ghost",
-                size: "icon-sm",
-                className: "text-muted-foreground",
-              })}
+              variant="ghost"
+              size="icon-sm"
+              className="text-muted-foreground"
             >
               <PencilIcon />
-            </Link>
+            </ButtonLink>
             <DeleteProductAlertDialog product={product} />
           </div>
         </div>

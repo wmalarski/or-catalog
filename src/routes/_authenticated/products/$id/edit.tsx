@@ -1,8 +1,7 @@
-import { Link, createFileRoute, notFound } from "@tanstack/react-router";
-import { ArrowLeftIcon } from "lucide-react";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import * as v from "valibot";
 
-import { buttonVariants } from "#/components/ui/button";
+import { Hero } from "#/components/ui/hero";
 import { m } from "#/integrations/paraglide/messages";
 import { DummyJsonFetchError } from "#/integrations/dummy-json/error";
 import { isProductRemoved } from "#/modules/product/contexts/optimistic-product-store";
@@ -48,17 +47,12 @@ function EditProductPage() {
 
   return (
     <main className="mx-auto max-w-2xl p-8">
-      <div className="mb-6 flex flex-col gap-2">
-        <Link to="/" className={buttonVariants({ variant: "link", className: "w-fit px-0" })}>
-          <ArrowLeftIcon />
-          {m.products_back_to_list()}
-        </Link>
-        <h1 className="text-3xl font-bold">{m.products_edit_title()}</h1>
-        <p className="text-sm text-muted-foreground">{m.products_edit_subtitle()}</p>
-      </div>
-      <div className="rounded-lg border p-6 shadow-sm">
-        <EditProductForm key={product.id} product={product} />
-      </div>
+      <Hero.Container>
+        <Hero.HomeLink />
+        <Hero.Heading>{m.products_edit_title()}</Hero.Heading>
+        <Hero.Description>{m.products_edit_subtitle()}</Hero.Description>
+      </Hero.Container>
+      <EditProductForm key={product.id} product={product} />
     </main>
   );
 }

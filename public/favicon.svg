@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Product catalog">
+  <rect width="64" height="64" rx="14" fill="#18181b"/>
+  <path d="M24 27a8 8 0 0 1 16 0" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M16 25h32l-2.6 24.1a4 4 0 0 1-4 3.5H22.6a4 4 0 0 1-4-3.5L16 25Z" fill="#ffffff"/>
+  <path d="M32 30.5 41 35v9.5L32 49l-9-4.5V35l9-4.5Z" fill="#18181b"/>
+  <path d="M23 35l9 4.5 9-4.5M32 39.5V49" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

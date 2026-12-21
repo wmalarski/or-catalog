@@ -1,7 +1,6 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeftIcon } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
 
-import { buttonVariants } from "#/components/ui/button";
+import { Hero } from "#/components/ui/hero";
 import { m } from "#/integrations/paraglide/messages";
 import { CreateProductForm } from "#/modules/product/forms/create-product-form";
 
@@ -12,17 +11,12 @@ export const Route = createFileRoute("/_authenticated/products/new")({
 function NewProductPage() {
   return (
     <main className="mx-auto max-w-2xl p-8">
-      <div className="mb-6 flex flex-col gap-2">
-        <Link to="/" className={buttonVariants({ variant: "link", className: "w-fit px-0" })}>
-          <ArrowLeftIcon />
-          {m.products_back_to_list()}
-        </Link>
-        <h1 className="text-3xl font-bold">{m.products_new_title()}</h1>
-        <p className="text-sm text-muted-foreground">{m.products_new_subtitle()}</p>
-      </div>
-      <div className="rounded-lg border p-6 shadow-sm">
-        <CreateProductForm />
-      </div>
+      <Hero.Container>
+        <Hero.HomeLink />
+        <Hero.Heading>{m.products_new_title()}</Hero.Heading>
+        <Hero.Description>{m.products_new_subtitle()}</Hero.Description>
+      </Hero.Container>
+      <CreateProductForm />
     </main>
   );
 }
