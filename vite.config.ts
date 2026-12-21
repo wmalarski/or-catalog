@@ -77,6 +77,9 @@ const config = defineConfig({
       instances: [{ browser: "chromium" }],
     },
   },
+  optimizeDeps: {
+    include: ["axe-core"],
+  },
   resolve: { tsconfigPaths: true },
   plugins: lazyPlugins(() => [
     paraglideVitePlugin({

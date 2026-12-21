@@ -11,6 +11,7 @@ import {
 } from "#/modules/product/contexts/optimistic-product-store";
 import { resetMockProducts } from "#/modules/product/services/mocks/data";
 import { fetchProductsSchema } from "#/modules/product/services/schema";
+import { expectNoAccessibilityViolations } from "#/test/a11y";
 import { createTestRouter, renderWithRouter } from "#/test/router-utils";
 
 import "#/styles.css";
@@ -41,9 +42,11 @@ function createProductListingRouter() {
       path: "/",
       validateSearch: v.union([fetchProductsSchema]),
       component: () => (
-        <OptimisticProductStoreProvider store={optimisticProductStore}>
-          <ProductListingSection />
-        </OptimisticProductStoreProvider>
+        <main className="p-8">
+          <OptimisticProductStoreProvider store={optimisticProductStore}>
+            <ProductListingSection />
+          </OptimisticProductStoreProvider>
+        </main>
       ),
     });
 
@@ -90,6 +93,13 @@ beforeEach(() => {
 });
 
 describe("ProductListing", () => {
+  it("renders without accessibility violations", async () => {
+    await renderProductListing();
+
+    const results = await expectNoAccessibilityViolations();
+    expect(results.violations).toHaveLength(0);
+  });
+
   it("removes a product from the list after confirming deletion", async () => {
     await renderProductListing();
 
@@ -97,6 +107,9 @@ describe("ProductListing", () => {
 
     const dialog = page.getByRole("alertdialog");
     await expect.element(dialog).toBeInTheDocument();
+
+    await expectNoAccessibilityViolations();
+
     await dialog.getByRole("button", { name: "Delete product" }).click();
 
     await expect

@@ -7,12 +7,12 @@ import { m } from "#/integrations/paraglide/messages";
 
 import { ProductListing } from "./product-listing";
 import { ProductListingSkeleton } from "./product-listing-skeleton";
-import { SearchProducts } from "./search-products";
+import { ProductListingToolbar } from "./product-listing-toolbar";
 
 export function ProductListingSection() {
   return (
     <div className="flex flex-col gap-6">
-      <SearchProducts />
+      <ProductListingToolbar />
       <QueryErrorResetBoundary>
         {({ reset }) => (
           <ErrorBoundary

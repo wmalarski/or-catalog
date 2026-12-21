@@ -5,6 +5,7 @@ import { page } from "vite-plus/test/browser/context";
 
 import { DUMMY_JSON_ORIGIN } from "#/integrations/mocks/utils";
 import { worker } from "#/integrations/mocks/browser";
+import { expectNoAccessibilityViolations } from "#/test/a11y";
 import { createTestRouter, renderWithRouter } from "#/test/router-utils";
 
 import { LoginForm } from "./login-form";
@@ -22,7 +23,11 @@ function createLoginRouter() {
       createRoute({
         getParentRoute: () => rootRoute,
         path: "/login",
-        component: LoginForm,
+        component: () => (
+          <main>
+            <LoginForm />
+          </main>
+        ),
       }),
       createRoute({
         getParentRoute: () => rootRoute,
@@ -41,6 +46,8 @@ describe("LoginForm", () => {
     await expect.element(page.getByLabelText("Username")).toBeInTheDocument();
     await expect.element(page.getByLabelText("Password")).toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Log in" })).toBeInTheDocument();
+
+    await expectNoAccessibilityViolations();
   });
 
   it("logs in through the mocked API and navigates home", async () => {

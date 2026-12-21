@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useSearch } from "@tanstack/react-router";
-import { PencilIcon, PlusIcon, StarIcon } from "lucide-react";
+import { PencilIcon, StarIcon } from "lucide-react";
 
 import { ButtonLink } from "#/components/ui/button-link";
 import { m } from "#/integrations/paraglide/messages";
@@ -14,14 +14,12 @@ import {
 import { DeleteProductAlertDialog } from "../forms/delete-product-alert-dialog";
 import type { Product } from "../services/schema";
 import { productsQueryOptions } from "../services/options";
-import { FilterProducts } from "./filter-products";
 import { ProductPagination } from "./product-pagination";
 import {
   matchesCreatedProductFilters,
   sortProductItems,
   type ProductListItem,
 } from "./product-list-utils";
-import { SortProducts } from "./sort-products";
 
 const PRODUCTS_PAGE_SIZE = 8;
 
@@ -59,16 +57,6 @@ export function ProductListing() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <ButtonLink to="/products/new" size="sm">
-          <PlusIcon />
-          {m.products_add()}
-        </ButtonLink>
-        <div className="flex flex-wrap items-center gap-2">
-          <SortProducts />
-          <FilterProducts />
-        </div>
-      </div>
       {products.length === 0 ? (
         <p className="text-muted-foreground">{m.products_empty()}</p>
       ) : (
@@ -168,7 +156,7 @@ function ProductPrice({
     <div className="mt-auto flex flex-wrap items-center gap-2">
       <span className="text-lg font-bold">${optimisticPrice.toFixed(2)}</span>
       {optimisticDiscountPercentage > 0 ? (
-        <span className="rounded bg-destructive/10 px-1.5 py-0.5 text-xs font-medium text-destructive">
+        <span className="rounded bg-destructive px-1.5 py-0.5 text-xs font-medium text-white">
           {m.products_discount({ discount: optimisticDiscountPercentage.toFixed(0) })}
         </span>
       ) : null}

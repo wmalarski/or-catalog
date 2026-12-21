@@ -44,6 +44,7 @@ export function EditProductForm({ product }: EditProductFormProps) {
       }
 
       try {
+        console.log("[parsed]", parsed);
         await updateProductMutation.mutateAsync(parsed.output);
         const { id, ...fields } = parsed.output;
         optimisticProductStore.trigger.productUpdated({ id, fields });
@@ -51,6 +52,7 @@ export function EditProductForm({ product }: EditProductFormProps) {
         await navigate({ to: "/" });
         return { error: null, values };
       } catch (error) {
+        console.log("[error]", error);
         return {
           error: error instanceof Error ? error.message : m.products_edit_error_title(),
           values,

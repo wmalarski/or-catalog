@@ -1,4 +1,4 @@
-import { mutationOptions, queryOptions } from "@tanstack/react-query";
+import { keepPreviousData, mutationOptions, queryOptions } from "@tanstack/react-query";
 
 import {
   createProductServerFn,
@@ -18,6 +18,7 @@ export const productsQueryOptions = (params: FetchProductsArgs = {}) =>
   queryOptions({
     queryKey: ["products", params],
     queryFn: () => fetchProductsServerFn({ data: params }),
+    placeholderData: keepPreviousData,
   });
 
 export const productQueryOptions = (params: ProductIdArgs) =>
