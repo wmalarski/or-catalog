@@ -16,7 +16,10 @@ import {
 } from "#/components/ui/alert-dialog";
 import { Button } from "#/components/ui/button";
 import { m } from "#/integrations/paraglide/messages";
-import { useOptimisticProductStore } from "#/modules/product/contexts/optimistic-product-store";
+import {
+  isCreatedProduct,
+  useOptimisticProductStore,
+} from "#/modules/product/contexts/optimistic-product-store";
 
 import { deleteProductMutationOptions } from "../services/options";
 import type { Product } from "../services/schema";
@@ -42,6 +45,12 @@ export function DeleteProductAlertDialog({ product }: DeleteProductAlertDialogPr
   };
 
   const handleDelete = async () => {
+    if (isCreatedProduct(optimisticProductStore, product.id)) {
+      optimisticProductStore.trigger.productRemoved({ id: product.id });
+      setOpen(false);
+      return;
+    }
+
     try {
       await deleteProductMutation.mutateAsync({ id: product.id });
     } catch {

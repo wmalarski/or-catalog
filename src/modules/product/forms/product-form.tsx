@@ -12,7 +12,6 @@ import { Textarea } from "#/components/ui/textarea";
 import { m } from "#/integrations/paraglide/messages";
 
 import { CategorySelect } from "#/modules/categories/components/category-select";
-import type { Product } from "../services/schema";
 
 export type ProductFormValues = {
   title: string;
@@ -48,12 +47,20 @@ export const emptyProductFormState: ProductFormState = {
   values: emptyProductFormValues,
 };
 
-export const productToFormValues = (product: Product): ProductFormValues => ({
+export type ProductFormSource = {
+  title: string;
+  price?: number;
+  description?: string;
+  images?: string[];
+  category?: string;
+};
+
+export const productToFormValues = (product: ProductFormSource): ProductFormValues => ({
   title: product.title,
-  price: String(product.price),
-  description: product.description,
-  images: product.images.join("\n"),
-  category: product.category,
+  price: product.price === undefined ? "" : String(product.price),
+  description: product.description ?? "",
+  images: product.images?.join("\n") ?? "",
+  category: product.category ?? "",
 });
 
 const getString = (record: Record<string, unknown>, key: string) => {

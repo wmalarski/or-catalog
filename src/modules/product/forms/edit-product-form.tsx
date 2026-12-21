@@ -5,20 +5,24 @@ import * as v from "valibot";
 
 import { m } from "#/integrations/paraglide/messages";
 
-import { useOptimisticProductStore } from "#/modules/product/contexts/optimistic-product-store";
+import {
+  isCreatedProduct,
+  useOptimisticProductStore,
+} from "#/modules/product/contexts/optimistic-product-store";
 
 import { updateProductMutationOptions } from "../services/options";
-import { updateProductSchema, type Product } from "../services/schema";
+import { updateProductSchema } from "../services/schema";
 import {
   ProductForm,
   buildProductFormArgs,
   productToFormValues,
   readProductFormValues,
+  type ProductFormSource,
   type ProductFormState,
 } from "./product-form";
 
 type EditProductFormProps = {
-  product: Product;
+  product: ProductFormSource & { id: number };
 };
 
 export function EditProductForm({ product }: EditProductFormProps) {
@@ -43,16 +47,21 @@ export function EditProductForm({ product }: EditProductFormProps) {
         };
       }
 
+      const { id, ...fields } = parsed.output;
+
+      if (isCreatedProduct(optimisticProductStore, id)) {
+        optimisticProductStore.trigger.productUpdated({ id, fields });
+        await navigate({ to: "/" });
+        return { error: null, values };
+      }
+
       try {
-        console.log("[parsed]", parsed);
         await updateProductMutation.mutateAsync(parsed.output);
-        const { id, ...fields } = parsed.output;
         optimisticProductStore.trigger.productUpdated({ id, fields });
         await queryClient.invalidateQueries({ queryKey: ["products"] });
         await navigate({ to: "/" });
         return { error: null, values };
       } catch (error) {
-        console.log("[error]", error);
         return {
           error: error instanceof Error ? error.message : m.products_edit_error_title(),
           values,

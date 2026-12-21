@@ -27,9 +27,7 @@ vi.mock(
   () => import("#/modules/categories/services/mocks/functions"),
 );
 
-function createProductListingRouter() {
-  const optimisticProductStore = createOptimisticProductStore();
-
+function createProductListingRouter(optimisticProductStore = createOptimisticProductStore()) {
   const router = createTestRouter((rootRoute) => {
     const authenticatedRoute = createRoute({
       getParentRoute: () => rootRoute,
@@ -65,18 +63,18 @@ function createProductListingRouter() {
     return [authenticatedRoute.addChildren([indexRoute, newProductRoute, editProductRoute])];
   });
 
-  return router;
+  return { router, optimisticProductStore };
 }
 
-async function renderProductListing() {
-  const router = createProductListingRouter();
+async function renderProductListing(optimisticProductStore = createOptimisticProductStore()) {
+  const { router } = createProductListingRouter(optimisticProductStore);
   await renderWithRouter(router);
 
   await expect
     .element(page.getByRole("heading", { name: "Essence Mascara Lash Princess" }))
     .toBeInTheDocument();
 
-  return router;
+  return { router, optimisticProductStore };
 }
 
 function getProductTitles(): string[] {
@@ -120,8 +118,38 @@ describe("ProductListing", () => {
       .toBeInTheDocument();
   });
 
+  it("removes a product created in the optimistic product store", async () => {
+    const store = createOptimisticProductStore();
+    store.trigger.productCreated({
+      product: {
+        id: 101,
+        title: "Locally created product",
+        price: 5,
+        category: "beauty",
+      },
+    });
+
+    await renderProductListing(store);
+    await expect
+      .element(page.getByRole("heading", { name: "Locally created product" }))
+      .toBeInTheDocument();
+
+    await page.getByRole("button", { name: "Delete Locally created product" }).click();
+
+    const dialog = page.getByRole("alertdialog");
+    await expect.element(dialog).toBeInTheDocument();
+
+    await dialog.getByRole("button", { name: "Delete product" }).click();
+
+    await expect
+      .element(page.getByRole("heading", { name: "Locally created product" }))
+      .not.toBeInTheDocument();
+    expect(store.getSnapshot().context.createdProducts).toEqual([]);
+    expect(store.getSnapshot().context.updatedProducts).toEqual({});
+  });
+
   it("changes the product order when the sort changes", async () => {
-    const router = await renderProductListing();
+    const { router } = await renderProductListing();
 
     await page.getByLabelText("Sort by").click();
     await page.getByRole("option", { name: "Price ascending" }).click();
@@ -159,7 +187,7 @@ describe("ProductListing", () => {
   });
 
   it("updates the product list as the search query is typed", async () => {
-    const router = await renderProductListing();
+    const { router } = await renderProductListing();
 
     await page.getByRole("textbox", { name: "Title" }).fill("Chanel");
 

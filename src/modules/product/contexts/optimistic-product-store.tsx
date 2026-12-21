@@ -24,14 +24,23 @@ export function createOptimisticProductStore() {
   return createStore({
     context: emptyOptimisticProductContext,
     on: {
-      productRemoved: (context, event: { id: number }) => ({
-        ...context,
-        removedProductIds: context.removedProductIds.includes(event.id)
-          ? context.removedProductIds
-          : [...context.removedProductIds, event.id],
-      }),
+      productRemoved: (context, event: { id: number }) => {
+        const { [event.id]: _removedUpdate, ...updatedProducts } = context.updatedProducts;
+
+        return {
+          ...context,
+          createdProducts: context.createdProducts.filter((product) => product.id !== event.id),
+          removedProductIds: context.removedProductIds.includes(event.id)
+            ? context.removedProductIds
+            : [...context.removedProductIds, event.id],
+          updatedProducts,
+        };
+      },
       productUpdated: (context, event: { id: number; fields: ProductUpdateFields }) => ({
         ...context,
+        createdProducts: context.createdProducts.map((product) =>
+          product.id === event.id ? { ...product, ...event.fields } : product,
+        ),
         updatedProducts: {
           ...context.updatedProducts,
           [event.id]: {
@@ -102,4 +111,22 @@ export function useCreatedProducts(): CreatedProduct[] {
 
 export function isProductRemoved(store: OptimisticProductStore, productId: number): boolean {
   return store.getSnapshot().context.removedProductIds.includes(productId);
+}
+
+export function findCreatedProduct(
+  store: OptimisticProductStore,
+  productId: number,
+): CreatedProduct | undefined {
+  return store.getSnapshot().context.createdProducts.find((product) => product.id === productId);
+}
+
+export function getOptimisticProductUpdate(
+  store: OptimisticProductStore,
+  productId: number,
+): ProductUpdateFields | undefined {
+  return store.getSnapshot().context.updatedProducts[productId];
+}
+
+export function isCreatedProduct(store: OptimisticProductStore, productId: number): boolean {
+  return findCreatedProduct(store, productId) !== undefined;
 }

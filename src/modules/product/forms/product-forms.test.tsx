@@ -59,7 +59,10 @@ function createProductFormsRouter(initialPath: string) {
       path: "/products/$id/edit",
       component: function EditProductRouteComponent() {
         const { id } = editProductRoute.useParams();
-        const product = findMockProduct(Number(id));
+        const productId = Number(id);
+        const product =
+          store.getSnapshot().context.createdProducts.find((item) => item.id === productId) ??
+          findMockProduct(productId);
 
         if (!product) {
           return <h1>Product not found</h1>;
@@ -153,6 +156,44 @@ describe("EditProductForm", () => {
 
     const results = await expectNoAccessibilityViolations();
     expect(results.violations).toHaveLength(0);
+  });
+
+  it("updates a product from the optimistic product store without calling the server", async () => {
+    const createdProductId = 101;
+    const { router, store } = createProductFormsRouter(`/products/${createdProductId}/edit`);
+
+    store.trigger.productCreated({
+      product: {
+        id: createdProductId,
+        title: "Locally created product",
+        price: 5,
+        description: "Stored only in the optimistic product store.",
+        images: ["https://example.com/product.jpg"],
+        category: "beauty",
+      },
+    });
+
+    await renderWithRouter(router);
+
+    await expect
+      .element(page.getByLabelText(m.products_form_title()))
+      .toHaveValue("Locally created product");
+
+    await page.getByLabelText(m.products_form_title()).fill("Updated locally created product");
+    await page.getByRole("button", { name: m.products_edit_submit() }).click();
+
+    await expect
+      .element(page.getByRole("heading", { name: m.products_title() }))
+      .toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/");
+    expect(updateProductServerFn).not.toHaveBeenCalled();
+    expect(store.getSnapshot().context.createdProducts).toEqual([
+      expect.objectContaining({
+        id: createdProductId,
+        title: "Updated locally created product",
+        price: 5,
+      }),
+    ]);
   });
 
   it("updates a product and navigates back to the product list", async () => {
