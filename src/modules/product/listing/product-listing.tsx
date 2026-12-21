@@ -220,6 +220,7 @@ function CreatedProductCard({ product }: { product: CreatedProduct }) {
             <ButtonLink
               to="/products/$id/edit"
               params={{ id: product.id }}
+              search={true}
               aria-label={m.products_edit_trigger({ title: product.title })}
               variant="ghost"
               size="icon-sm"
@@ -256,6 +257,7 @@ function ProductCard({ product }: { product: Product }) {
             <ButtonLink
               to="/products/$id/edit"
               params={{ id: product.id }}
+              search={true}
               aria-label={m.products_edit_trigger({ title: product.title })}
               variant="ghost"
               size="icon-sm"

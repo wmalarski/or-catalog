@@ -1,5 +1,7 @@
 import { keepPreviousData, mutationOptions, queryOptions } from "@tanstack/react-query";
 
+const PRODUCT_QUERY_STALE_TIME = 10_000;
+
 import {
   createProductServerFn,
   deleteProductServerFn,
@@ -19,12 +21,14 @@ export const productsQueryOptions = (params: FetchProductsArgs = {}) =>
     queryKey: ["products", params],
     queryFn: () => fetchProductsServerFn({ data: params }),
     placeholderData: keepPreviousData,
+    staleTime: PRODUCT_QUERY_STALE_TIME,
   });
 
 export const productQueryOptions = (params: ProductIdArgs) =>
   queryOptions({
     queryKey: ["products", params.id],
     queryFn: () => fetchProductServerFn({ data: params }),
+    staleTime: PRODUCT_QUERY_STALE_TIME,
   });
 
 export const createProductMutationOptions = mutationOptions({

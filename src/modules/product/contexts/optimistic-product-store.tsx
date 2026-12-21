@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { createStore } from "@xstate/store";
-import { persist } from "@xstate/store/persist";
+import { createJSONStorage, persist } from "@xstate/store/persist";
 import { useSelector } from "@xstate/store-react";
 
 import type { CreateProductArgs, UpdateProductArgs } from "../services/schema";
@@ -57,6 +57,7 @@ export function createOptimisticProductStore() {
   }).with(
     persist({
       name: "optimistic-product-store",
+      storage: createJSONStorage(() => sessionStorage),
     }),
   );
 }

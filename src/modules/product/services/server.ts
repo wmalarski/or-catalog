@@ -1,4 +1,5 @@
-import { fetchDummyJson } from "#/integrations/dummy-json/fetch";
+import { authorizedFetchDummyJson } from "#/integrations/dummy-json/fetch";
+import { getAccessTokenOrThrow } from "#/integrations/session/cookie";
 
 import {
   createProductResponseSchema,
@@ -41,7 +42,8 @@ const filterResponse = <T extends { products: Array<{ price: number; title: stri
 
 export const fetchProducts = async (params: FilteredProductListParams) => {
   const { minPrice, maxPrice, q, ...query } = params;
-  const response = await fetchDummyJson({
+  const response = await authorizedFetchDummyJson({
+    token: getAccessTokenOrThrow(),
     path: "/products",
     schema: productsResponseSchema,
     query,
@@ -52,7 +54,8 @@ export const fetchProducts = async (params: FilteredProductListParams) => {
 
 export const searchProducts = async (params: FilteredProductListParams & { q: string }) => {
   const { minPrice, maxPrice, ...query } = params;
-  const response = await fetchDummyJson({
+  const response = await authorizedFetchDummyJson({
+    token: getAccessTokenOrThrow(),
     path: "/products/search",
     schema: productsResponseSchema,
     query,
@@ -66,7 +69,8 @@ export const fetchProductsByCategory = async (
 ) => {
   const { category, minPrice, maxPrice, q, ...query } = params;
 
-  const response = await fetchDummyJson({
+  const response = await authorizedFetchDummyJson({
+    token: getAccessTokenOrThrow(),
     path: `/products/category/${encodeURIComponent(category)}`,
     schema: productsResponseSchema,
     query,
@@ -76,14 +80,16 @@ export const fetchProductsByCategory = async (
 };
 
 export const fetchProduct = ({ id }: ProductIdArgs) => {
-  return fetchDummyJson({
+  return authorizedFetchDummyJson({
+    token: getAccessTokenOrThrow(),
     path: `/products/${id}`,
     schema: productSchema,
   });
 };
 
 export const createProduct = (data: CreateProductArgs) => {
-  return fetchDummyJson({
+  return authorizedFetchDummyJson({
+    token: getAccessTokenOrThrow(),
     path: "/products/add",
     schema: createProductResponseSchema,
     options: {
@@ -95,7 +101,8 @@ export const createProduct = (data: CreateProductArgs) => {
 };
 
 export const updateProduct = ({ id, ...data }: UpdateProductArgs) => {
-  return fetchDummyJson({
+  return authorizedFetchDummyJson({
+    token: getAccessTokenOrThrow(),
     path: `/products/${id}`,
     schema: updateProductResponseSchema,
     options: {
@@ -107,7 +114,8 @@ export const updateProduct = ({ id, ...data }: UpdateProductArgs) => {
 };
 
 export const deleteProduct = ({ id }: ProductIdArgs) => {
-  return fetchDummyJson({
+  return authorizedFetchDummyJson({
+    token: getAccessTokenOrThrow(),
     path: `/products/${id}`,
     schema: deleteProductResponseSchema,
     options: { method: "DELETE" },

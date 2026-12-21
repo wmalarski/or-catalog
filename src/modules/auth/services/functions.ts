@@ -1,17 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
-import { deleteCookie, getCookie, setCookie } from "@tanstack/react-start/server";
+
+import { deleteAccessToken, getAccessToken, setAccessToken } from "#/integrations/session/cookie";
 import { loginSchema } from "./schema";
 import { loginMutation } from "./server";
 
-const authCookieOptions = {
-  httpOnly: true,
-  secure: true,
-  sameSite: "lax",
-  path: "/",
-} as const;
-
 export const isAuthenticatedServerFn = createServerFn({ method: "GET" }).handler(async () => {
-  return Boolean(getCookie("accessToken"));
+  return Boolean(getAccessToken());
 });
 
 export const loginMutationSeverFn = createServerFn({ method: "POST" })
@@ -20,11 +14,11 @@ export const loginMutationSeverFn = createServerFn({ method: "POST" })
     const response = await loginMutation(data);
     const { accessToken, refreshToken: _refreshToken, ...rest } = response;
 
-    setCookie("accessToken", accessToken, authCookieOptions);
+    setAccessToken(accessToken);
 
     return rest;
   });
 
 export const logoutMutationServerFn = createServerFn({ method: "POST" }).handler(async () => {
-  deleteCookie("accessToken", authCookieOptions);
+  deleteAccessToken();
 });

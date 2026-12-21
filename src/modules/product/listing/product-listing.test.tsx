@@ -10,8 +10,9 @@ import {
   OptimisticProductStoreProvider,
   createOptimisticProductStore,
 } from "#/modules/product/contexts/optimistic-product-store";
-import { deleteProductServerFn } from "#/modules/product/services/functions";
-import { resetMockProducts } from "#/modules/product/services/mocks/data";
+import { EditProductForm } from "#/modules/product/forms/edit-product-form";
+import { deleteProductServerFn, fetchProductsServerFn } from "#/modules/product/services/functions";
+import { findMockProduct, resetMockProducts } from "#/modules/product/services/mocks/data";
 import { fetchProductsSchema } from "#/modules/product/services/schema";
 import { expectNoAccessibilityViolations } from "#/test/a11y";
 import { createTestRouter, renderWithRouter } from "#/test/router-utils";
@@ -59,7 +60,27 @@ function createProductListingRouter(optimisticProductStore = createOptimisticPro
     const editProductRoute = createRoute({
       getParentRoute: () => authenticatedRoute,
       path: "/products/$id/edit",
-      component: () => null,
+      component: function EditProductRouteComponent() {
+        const { id } = editProductRoute.useParams();
+        const productId = Number(id);
+        const product =
+          optimisticProductStore
+            .getSnapshot()
+            .context.createdProducts.find((item) => item.id === productId) ??
+          findMockProduct(productId);
+
+        if (!product) {
+          return <h1>Product not found</h1>;
+        }
+
+        return (
+          <main className="mx-auto max-w-2xl p-8">
+            <OptimisticProductStoreProvider store={optimisticProductStore}>
+              <EditProductForm key={product.id} product={product} />
+            </OptimisticProductStoreProvider>
+          </main>
+        );
+      },
     });
 
     return [authenticatedRoute.addChildren([indexRoute, newProductRoute, editProductRoute])];
@@ -70,26 +91,28 @@ function createProductListingRouter(optimisticProductStore = createOptimisticPro
 
 async function renderProductListing(optimisticProductStore = createOptimisticProductStore()) {
   const { router } = createProductListingRouter(optimisticProductStore);
-  await renderWithRouter(router);
+  const { queryClient } = await renderWithRouter(router);
 
   await expect
     .element(page.getByRole("heading", { name: "Essence Mascara Lash Princess" }))
     .toBeInTheDocument();
 
-  return { router, optimisticProductStore };
+  return { router, optimisticProductStore, queryClient };
 }
 
 function getProductTitles(): string[] {
   return page
+    .getByRole("listitem")
     .getByRole("heading", { level: 2 })
     .elements()
     .map((element) => element.textContent?.trim() ?? "");
 }
 
 beforeEach(() => {
-  localStorage.clear();
+  sessionStorage.clear();
   resetMockProducts();
   vi.mocked(deleteProductServerFn).mockClear();
+  vi.mocked(fetchProductsServerFn).mockClear();
   worker.use(http.get("https://picsum.photos/**", () => new HttpResponse(null, { status: 200 })));
 });
 
@@ -240,5 +263,61 @@ describe("ProductListing", () => {
 
     await expect.poll(getProductTitles).toEqual(["Chanel Coco Noir Eau De"]);
     expect(router.state.location.search).toMatchObject({ q: "Chanel" });
+  });
+
+  it("removes a product edited out of the active filter and keeps it removed after refetching", async () => {
+    const { router, queryClient } = await renderProductListing();
+
+    await page.getByRole("button", { name: m.products_filter_trigger() }).click();
+    await page.getByLabelText(m.products_form_category()).click();
+    await page.getByRole("option", { name: "Beauty" }).click();
+    await page.getByRole("button", { name: m.products_filter_apply() }).click();
+
+    await expect
+      .poll(getProductTitles)
+      .toEqual([
+        "Essence Mascara Lash Princess",
+        "Eyeshadow Palette with Mirror",
+        "Powder Canister",
+      ]);
+    expect(router.state.location.search).toMatchObject({ category: "beauty" });
+
+    await page
+      .getByRole("link", {
+        name: m.products_edit_trigger({ title: "Essence Mascara Lash Princess" }),
+      })
+      .click();
+
+    await expect
+      .element(page.getByLabelText(m.products_form_title()))
+      .toHaveValue("Essence Mascara Lash Princess");
+    expect(router.state.location.pathname).toBe("/products/1/edit");
+    expect(router.state.location.search).toMatchObject({ category: "beauty" });
+
+    await page.getByLabelText(m.products_form_category()).click();
+    await page.getByRole("option", { name: "Laptops" }).click();
+    await page.getByRole("button", { name: m.products_edit_submit() }).click();
+
+    await expect.poll(() => router.state.location.pathname).toBe("/");
+    expect(router.state.location.search).toMatchObject({ category: "beauty" });
+    await expect
+      .poll(getProductTitles)
+      .toEqual(["Eyeshadow Palette with Mirror", "Powder Canister"]);
+    await expect
+      .element(page.getByRole("heading", { name: "Essence Mascara Lash Princess" }))
+      .not.toBeInTheDocument();
+
+    const fetchCallsBeforeRefetch = vi.mocked(fetchProductsServerFn).mock.calls.length;
+    await queryClient.refetchQueries({ queryKey: ["products"] });
+    expect(vi.mocked(fetchProductsServerFn).mock.calls.length).toBeGreaterThan(
+      fetchCallsBeforeRefetch,
+    );
+
+    await expect
+      .poll(getProductTitles)
+      .toEqual(["Eyeshadow Palette with Mirror", "Powder Canister"]);
+    await expect
+      .element(page.getByRole("heading", { name: "Essence Mascara Lash Princess" }))
+      .not.toBeInTheDocument();
   });
 });

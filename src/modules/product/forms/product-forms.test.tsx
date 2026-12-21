@@ -106,7 +106,7 @@ async function renderEditProductForm() {
 }
 
 beforeEach(() => {
-  localStorage.clear();
+  sessionStorage.clear();
   resetMockProducts();
   vi.mocked(createProductServerFn).mockClear();
   vi.mocked(updateProductServerFn).mockClear();

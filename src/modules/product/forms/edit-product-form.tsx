@@ -61,7 +61,7 @@ export function EditProductForm({ product }: EditProductFormProps) {
       if (isCreatedProduct(optimisticProductStore, id)) {
         optimisticProductStore.trigger.productUpdated({ id, fields });
         showUpdateSuccessToast(parsed.output.title ?? product.title);
-        await navigate({ to: "/" });
+        await navigate({ to: "/", search: true });
         return { error: null, values };
       }
 
@@ -70,7 +70,7 @@ export function EditProductForm({ product }: EditProductFormProps) {
         optimisticProductStore.trigger.productUpdated({ id, fields });
         showUpdateSuccessToast(parsed.output.title ?? product.title);
         await queryClient.invalidateQueries({ queryKey: ["products"] });
-        await navigate({ to: "/" });
+        await navigate({ to: "/", search: true });
         return { error: null, values };
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : m.products_edit_error_title();

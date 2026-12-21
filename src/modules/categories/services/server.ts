@@ -1,8 +1,10 @@
-import { fetchDummyJson } from "#/integrations/dummy-json/fetch";
+import { authorizedFetchDummyJson } from "#/integrations/dummy-json/fetch";
+import { getAccessTokenOrThrow } from "#/integrations/session/cookie";
 import { productCategoriesResponseSchema } from "./schema";
 
 export const fetchProductCategories = () => {
-  return fetchDummyJson({
+  return authorizedFetchDummyJson({
+    token: getAccessTokenOrThrow(),
     path: "/products/categories",
     schema: productCategoriesResponseSchema,
   });

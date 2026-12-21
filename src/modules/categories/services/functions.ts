@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { authMiddleware } from "#/modules/auth/services/middleware";
+import { authMiddleware } from "#/integrations/session/middleware";
 import { fetchProductCategories } from "./server";
 
 export const fetchProductCategoriesServerFn = createServerFn({ method: "GET" })
