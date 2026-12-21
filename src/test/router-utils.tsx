@@ -9,6 +9,8 @@ import {
 import type { AnyRoute, AnyRouter } from "@tanstack/react-router";
 import { render } from "vitest-browser-react";
 
+import { Toaster } from "#/components/ui/toast";
+
 export function createTestQueryClient() {
   return new QueryClient({
     defaultOptions: {
@@ -45,7 +47,9 @@ export async function renderWithRouter<TRouter extends AnyRouter>(
 ) {
   const result = await render(
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <Toaster>
+        <RouterProvider router={router} />
+      </Toaster>
     </QueryClientProvider>,
   );
 

@@ -15,6 +15,7 @@ import {
   AlertDialogTrigger,
 } from "#/components/ui/alert-dialog";
 import { Button } from "#/components/ui/button";
+import { toast } from "#/components/ui/toast";
 import { m } from "#/integrations/paraglide/messages";
 import {
   isCreatedProduct,
@@ -27,6 +28,14 @@ import type { Product } from "../services/schema";
 type DeleteProductAlertDialogProps = {
   product: Pick<Product, "id" | "title">;
 };
+
+function showDeleteSuccessToast(title: string) {
+  toast.add({
+    type: "success",
+    title: m.products_delete_success_title(),
+    description: m.products_delete_success_description({ title }),
+  });
+}
 
 export function DeleteProductAlertDialog({ product }: DeleteProductAlertDialogProps) {
   const [open, setOpen] = useState(false);
@@ -47,17 +56,25 @@ export function DeleteProductAlertDialog({ product }: DeleteProductAlertDialogPr
   const handleDelete = async () => {
     if (isCreatedProduct(optimisticProductStore, product.id)) {
       optimisticProductStore.trigger.productRemoved({ id: product.id });
+      showDeleteSuccessToast(product.title);
       setOpen(false);
       return;
     }
 
     try {
       await deleteProductMutation.mutateAsync({ id: product.id });
-    } catch {
+    } catch (error) {
+      toast.add({
+        type: "error",
+        title: m.products_delete_error_title(),
+        description: error instanceof Error ? error.message : m.products_delete_error_title(),
+        priority: "high",
+      });
       return;
     }
 
     optimisticProductStore.trigger.productRemoved({ id: product.id });
+    showDeleteSuccessToast(product.title);
     setOpen(false);
     void queryClient.invalidateQueries({ queryKey: ["products"] });
   };

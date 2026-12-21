@@ -147,6 +147,34 @@ describe("CreateProductForm", () => {
     expect(store.getSnapshot().context.createdProducts).toEqual([
       expect.objectContaining({ title: "Accessible headphones" }),
     ]);
+
+    const toast = page.getByRole("dialog", { name: m.products_create_success_title() });
+    await expect.element(toast).toBeInTheDocument();
+    await expect
+      .element(toast)
+      .toMatchTextContent(
+        m.products_create_success_description({ title: "Accessible headphones" }),
+      );
+  });
+
+  it("shows an error toast and keeps the form values when creation fails", async () => {
+    vi.mocked(createProductServerFn).mockRejectedValueOnce(new Error("Catalog unavailable"));
+    const { router } = await renderCreateProductForm();
+
+    await page.getByLabelText(m.products_form_title()).fill("Accessible headphones");
+    await page.getByLabelText(m.products_form_price()).fill("149.99");
+    await page.getByRole("button", { name: m.products_form_submit() }).click();
+
+    const toast = page.getByRole("alertdialog", {
+      name: m.products_form_error_title(),
+      includeHidden: true,
+    });
+    await expect.element(toast).toBeInTheDocument();
+    await expect.element(toast).toMatchTextContent("Catalog unavailable");
+    await expect
+      .element(page.getByLabelText(m.products_form_title()))
+      .toHaveValue("Accessible headphones");
+    expect(router.state.location.pathname).toBe("/products/new");
   });
 });
 
@@ -194,6 +222,34 @@ describe("EditProductForm", () => {
         price: 5,
       }),
     ]);
+
+    const toast = page.getByRole("dialog", { name: m.products_edit_success_title() });
+    await expect.element(toast).toBeInTheDocument();
+    await expect
+      .element(toast)
+      .toMatchTextContent(
+        m.products_edit_success_description({ title: "Updated locally created product" }),
+      );
+  });
+
+  it("shows an error toast and keeps the form when the update request fails", async () => {
+    vi.mocked(updateProductServerFn).mockRejectedValueOnce(new Error("Could not save product"));
+    const { router, store } = await renderEditProductForm();
+
+    await page.getByLabelText(m.products_form_title()).fill("Updated mascara");
+    await page.getByRole("button", { name: m.products_edit_submit() }).click();
+
+    const toast = page.getByRole("alertdialog", {
+      name: m.products_edit_error_title(),
+      includeHidden: true,
+    });
+    await expect.element(toast).toBeInTheDocument();
+    await expect.element(toast).toMatchTextContent("Could not save product");
+    await expect
+      .element(page.getByLabelText(m.products_form_title()))
+      .toHaveValue("Updated mascara");
+    expect(store.getSnapshot().context.updatedProducts).toEqual({});
+    expect(router.state.location.pathname).toBe(`/products/${EDIT_PRODUCT_ID}/edit`);
   });
 
   it("updates a product and navigates back to the product list", async () => {
@@ -222,5 +278,11 @@ describe("EditProductForm", () => {
       title: "Updated mascara",
       price: 12.5,
     });
+
+    const toast = page.getByRole("dialog", { name: m.products_edit_success_title() });
+    await expect.element(toast).toBeInTheDocument();
+    await expect
+      .element(toast)
+      .toMatchTextContent(m.products_edit_success_description({ title: "Updated mascara" }));
   });
 });

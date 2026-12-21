@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import * as v from "valibot";
 
+import { toast } from "#/components/ui/toast";
 import { m } from "#/integrations/paraglide/messages";
 
 import {
@@ -24,6 +25,14 @@ import {
 type EditProductFormProps = {
   product: ProductFormSource & { id: number };
 };
+
+function showUpdateSuccessToast(title: string) {
+  toast.add({
+    type: "success",
+    title: m.products_edit_success_title(),
+    description: m.products_edit_success_description({ title }),
+  });
+}
 
 export function EditProductForm({ product }: EditProductFormProps) {
   const navigate = useNavigate();
@@ -51,6 +60,7 @@ export function EditProductForm({ product }: EditProductFormProps) {
 
       if (isCreatedProduct(optimisticProductStore, id)) {
         optimisticProductStore.trigger.productUpdated({ id, fields });
+        showUpdateSuccessToast(parsed.output.title ?? product.title);
         await navigate({ to: "/" });
         return { error: null, values };
       }
@@ -58,12 +68,20 @@ export function EditProductForm({ product }: EditProductFormProps) {
       try {
         await updateProductMutation.mutateAsync(parsed.output);
         optimisticProductStore.trigger.productUpdated({ id, fields });
+        showUpdateSuccessToast(parsed.output.title ?? product.title);
         await queryClient.invalidateQueries({ queryKey: ["products"] });
         await navigate({ to: "/" });
         return { error: null, values };
       } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : m.products_edit_error_title();
+        toast.add({
+          type: "error",
+          title: m.products_edit_error_title(),
+          description: errorMessage,
+          priority: "high",
+        });
         return {
-          error: error instanceof Error ? error.message : m.products_edit_error_title(),
+          error: errorMessage,
           values,
         };
       }

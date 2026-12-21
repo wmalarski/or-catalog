@@ -58,8 +58,19 @@ export const createProductResponseSchema = v.object({
   title: v.string(),
 });
 
-/** @alias */
-export const updateProductResponseSchema = productSchema;
+export const updateProductResponseSchema = v.object({
+  id: v.number(),
+  title: v.string(),
+  description: v.string(),
+  category: v.string(),
+  price: v.number(),
+  discountPercentage: v.number(),
+  rating: v.number(),
+  stock: v.number(),
+  brand: v.optional(v.string()),
+  thumbnail: v.string(),
+  images: v.array(v.string()),
+});
 
 export const deleteProductResponseSchema = v.object({
   id: v.number(),

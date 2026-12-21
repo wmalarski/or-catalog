@@ -4,6 +4,7 @@ import { TanStackDevtools } from "@tanstack/react-devtools";
 
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import { NotFound } from "#/components/shared/not-found";
+import { Toaster } from "#/components/ui/toast";
 import { getLocale, getTextDirection } from "#/integrations/paraglide/runtime";
 import {
   OptimisticProductStoreProvider,
@@ -59,7 +60,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <OptimisticProductStoreProvider store={optimisticProductStore}>
-          {children}
+          <Toaster>{children}</Toaster>
         </OptimisticProductStoreProvider>
         <TanStackDevtools
           config={{

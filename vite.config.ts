@@ -78,7 +78,7 @@ const config = defineConfig({
     },
   },
   optimizeDeps: {
-    include: ["axe-core"],
+    include: ["@base-ui/react/toast", "axe-core"],
   },
   resolve: { tsconfigPaths: true },
   plugins: lazyPlugins(() => [

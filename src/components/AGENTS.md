@@ -28,6 +28,7 @@ The design system lives in `src/components`. It is built with [shadcn/ui](https:
 | Slider     | `#/components/ui/slider`      | Base UI Slider                                                        |
 | Switch     | `#/components/ui/switch`      | Base UI Switch                                                        |
 | Textarea   | `#/components/ui/textarea`    |                                                                       |
+| Toast      | `#/components/ui/toast`       | `Toaster`, `toast` manager, Base UI Toast primitives                  |
 
 Check this list and `src/components/ui/` before building anything new.
 

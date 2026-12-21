@@ -70,6 +70,20 @@ const createProductsResponse = (products: MockProduct[], url: URL) => {
 const productNotFound = (id: string) =>
   HttpResponse.json({ message: `Product with id '${id}' not found` }, { status: 404 });
 
+const toUpdateProductResponse = (product: MockProduct) => ({
+  id: product.id,
+  title: product.title,
+  description: product.description,
+  category: product.category,
+  price: product.price,
+  discountPercentage: product.discountPercentage,
+  rating: product.rating,
+  stock: product.stock,
+  brand: product.brand,
+  thumbnail: product.thumbnail,
+  images: product.images,
+});
+
 const handleUpdateProduct = async (id: string, request: Request) => {
   const productId = Number(id);
   const body = await readJsonBody(request);
@@ -77,7 +91,7 @@ const handleUpdateProduct = async (id: string, request: Request) => {
     ? updateMockProduct(productId, body as Partial<Omit<MockProduct, "id">>)
     : undefined;
 
-  return product ? HttpResponse.json(product) : productNotFound(id);
+  return product ? HttpResponse.json(toUpdateProductResponse(product)) : productNotFound(id);
 };
 
 export const productHandlers = [

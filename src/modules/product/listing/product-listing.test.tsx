@@ -5,10 +5,12 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser/context";
 
 import { worker } from "#/integrations/mocks/browser";
+import { m } from "#/integrations/paraglide/messages";
 import {
   OptimisticProductStoreProvider,
   createOptimisticProductStore,
 } from "#/modules/product/contexts/optimistic-product-store";
+import { deleteProductServerFn } from "#/modules/product/services/functions";
 import { resetMockProducts } from "#/modules/product/services/mocks/data";
 import { fetchProductsSchema } from "#/modules/product/services/schema";
 import { expectNoAccessibilityViolations } from "#/test/a11y";
@@ -87,6 +89,7 @@ function getProductTitles(): string[] {
 beforeEach(() => {
   localStorage.clear();
   resetMockProducts();
+  vi.mocked(deleteProductServerFn).mockClear();
   worker.use(http.get("https://picsum.photos/**", () => new HttpResponse(null, { status: 200 })));
 });
 
@@ -115,6 +118,42 @@ describe("ProductListing", () => {
       .not.toBeInTheDocument();
     await expect
       .element(page.getByRole("heading", { name: "Knives Set Stainless Steel" }))
+      .toBeInTheDocument();
+
+    const toast = page.getByRole("dialog", { name: m.products_delete_success_title() });
+    await expect.element(toast).toBeInTheDocument();
+    await expect
+      .element(toast)
+      .toMatchTextContent(
+        m.products_delete_success_description({ title: "Essence Mascara Lash Princess" }),
+      );
+  });
+
+  it("keeps the product and shows an error toast when deletion fails", async () => {
+    vi.mocked(deleteProductServerFn).mockRejectedValueOnce(new Error("Delete unavailable"));
+    await renderProductListing();
+
+    await page.getByRole("button", { name: "Delete Essence Mascara Lash Princess" }).click();
+
+    const dialog = page.getByRole("alertdialog");
+    await expect.element(dialog).toBeInTheDocument();
+
+    await dialog.getByRole("button", { name: "Delete product" }).click();
+
+    const toast = page.getByRole("alertdialog", {
+      name: m.products_delete_error_title(),
+      includeHidden: true,
+    });
+    await expect.element(toast).toBeInTheDocument();
+    await expect.element(toast).toMatchTextContent("Delete unavailable");
+    await expect.element(dialog).toBeInTheDocument();
+    await expect
+      .element(
+        page.getByRole("heading", {
+          name: "Essence Mascara Lash Princess",
+          includeHidden: true,
+        }),
+      )
       .toBeInTheDocument();
   });
 
@@ -146,6 +185,14 @@ describe("ProductListing", () => {
       .not.toBeInTheDocument();
     expect(store.getSnapshot().context.createdProducts).toEqual([]);
     expect(store.getSnapshot().context.updatedProducts).toEqual({});
+
+    const toast = page.getByRole("dialog", { name: m.products_delete_success_title() });
+    await expect.element(toast).toBeInTheDocument();
+    await expect
+      .element(toast)
+      .toMatchTextContent(
+        m.products_delete_success_description({ title: "Locally created product" }),
+      );
   });
 
   it("changes the product order when the sort changes", async () => {
