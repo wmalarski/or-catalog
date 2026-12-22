@@ -30,8 +30,29 @@ const config = defineConfig({
       "promise",
       "vitest",
     ],
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }, "@e18e/eslint-plugin"],
+    jsPlugins: [
+      { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
+      "@e18e/eslint-plugin",
+      "eslint-plugin-better-tailwindcss",
+    ],
+    settings: {
+      "better-tailwindcss": {
+        entryPoint: "./src/styles.css",
+      },
+    },
     rules: {
+      "better-tailwindcss/enforce-canonical-classes": "error",
+      "better-tailwindcss/enforce-consistent-class-order": "error",
+      "better-tailwindcss/enforce-consistent-line-wrapping": [
+        "error",
+        { printWidth: 100, strictness: "loose" },
+      ],
+      "better-tailwindcss/no-concatenated-classes": "error",
+      "better-tailwindcss/no-conflicting-classes": "error",
+      "better-tailwindcss/no-deprecated-classes": "error",
+      "better-tailwindcss/no-duplicate-classes": "error",
+      "better-tailwindcss/no-unknown-classes": "error",
+      "better-tailwindcss/no-unnecessary-whitespace": "error",
       "vite-plus/prefer-vite-plus-imports": "error",
       "typescript/no-deprecated": "error",
       "e18e/prefer-array-at": "error",
@@ -95,7 +116,7 @@ const config = defineConfig({
     msw(),
     tailwindcss(),
     tanstackStart(),
-    viteReact(),
+    viteReact({ compiler: true }),
   ]),
 });
 

@@ -4,7 +4,14 @@ import { m } from "#/integrations/paraglide/messages";
 export function ProductListingSkeleton() {
   return (
     <div role="status" aria-busy="true" aria-label={m.products_loading()}>
-      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <ul
+        className="
+          grid grid-cols-1 gap-4
+          sm:grid-cols-2
+          lg:grid-cols-3
+          xl:grid-cols-4
+        "
+      >
         {Array.from({ length: 8 }, (_, index) => (
           <li
             key={index}

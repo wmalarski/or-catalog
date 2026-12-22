@@ -61,7 +61,14 @@ export function ProductListing() {
         <p className="text-muted-foreground">{m.products_empty()}</p>
       ) : (
         <>
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <ul
+            className="
+              grid grid-cols-1 gap-4
+              sm:grid-cols-2
+              lg:grid-cols-3
+              xl:grid-cols-4
+            "
+          >
             {products.map((item) =>
               item.source === "created" ? (
                 <CreatedProductCard key={item.product.id} product={item.product} />
@@ -114,7 +121,7 @@ function ProductCategory({ productId, category }: { productId: number; category?
 function ProductTitle({ productId, title }: { productId: number; title: string }) {
   const update = useOptimisticProductUpdate(productId);
 
-  return <h2 className="font-semibold leading-tight">{update?.title ?? title}</h2>;
+  return <h2 className="leading-tight font-semibold">{update?.title ?? title}</h2>;
 }
 
 function ProductDescription({
@@ -156,7 +163,7 @@ function ProductPrice({
     <div className="mt-auto flex flex-wrap items-center gap-2">
       <span className="text-lg font-bold">${optimisticPrice.toFixed(2)}</span>
       {optimisticDiscountPercentage > 0 ? (
-        <span className="rounded bg-destructive px-1.5 py-0.5 text-xs font-medium text-white">
+        <span className="rounded-sm bg-destructive px-1.5 py-0.5 text-xs font-medium text-white">
           {m.products_discount({ discount: optimisticDiscountPercentage.toFixed(0) })}
         </span>
       ) : null}
@@ -204,7 +211,11 @@ function ProductStats({
 
 function CreatedProductCard({ product }: { product: CreatedProduct }) {
   return (
-    <li className="flex flex-col overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm">
+    <li
+      className="
+        flex flex-col overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm
+      "
+    >
       <ProductImages
         productId={product.id}
         thumbnail={product.thumbnail ?? product.images?.[0]}
@@ -245,7 +256,11 @@ function CreatedProductCard({ product }: { product: CreatedProduct }) {
 
 function ProductCard({ product }: { product: Product }) {
   return (
-    <li className="flex flex-col overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm">
+    <li
+      className="
+        flex flex-col overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm
+      "
+    >
       <ProductImages productId={product.id} thumbnail={product.thumbnail} title={product.title} />
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex items-start justify-between gap-2">

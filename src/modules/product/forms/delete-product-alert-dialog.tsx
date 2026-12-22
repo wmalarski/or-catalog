@@ -86,7 +86,10 @@ export function DeleteProductAlertDialog({ product }: DeleteProductAlertDialogPr
           <Button
             variant="ghost"
             size="icon-sm"
-            className="text-muted-foreground hover:text-destructive"
+            className="
+              text-muted-foreground
+              hover:text-destructive
+            "
             aria-label={m.products_delete_trigger({ title: product.title })}
           />
         }

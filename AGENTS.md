@@ -25,7 +25,3 @@ release. Add a tool name to select part of the graph. For example, run
 - [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.
 
 <!--VITE PLUS END-->
-
-## Design System
-
-The design system lives in `src/components`. Before building or changing layouts, read `src/components/AGENTS.md` and reuse existing components from `src/components/ui/` wherever possible. If a component is missing, check the [shadcn component docs](https://ui.shadcn.com/docs/components) and generate it with the shadcn CLI.
